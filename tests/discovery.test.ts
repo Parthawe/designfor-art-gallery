@@ -1,5 +1,5 @@
 import {describe,it,expect,vi,beforeEach} from 'vitest';
-import {Discovery,discoveryOrder,discoveryStep,readSaved} from '../src/discovery';
+import {Discovery,discoveryOrder,discoveryStep,readSaved,discoveryPose,discoveryDuration} from '../src/discovery';
 import type {Artwork} from '../src/types';
 const works=Array.from({length:6},(_,i)=>({id:`work-${i}`,title:`Work ${i}`,collection:i<3?'One':'Two',width:1080,height:1350,image:`${i}.webp`,thumbnail:`${i}-thumb.webp`,alt:`Artwork ${i}`,description:'',sourceCaption:null,titleSource:'filename',provenance:'',sha256:'',processNotes:''} satisfies Artwork));
 beforeEach(()=>localStorage.clear());
@@ -20,4 +20,10 @@ describe('Discovery controls',()=>{
 describe('Vertical discovery gestures',()=>{
  it('advances on an upward drag without opening the work',()=>{const s=setup();const deck=s.root.querySelector<HTMLElement>('.discovery-deck')!;deck.setPointerCapture=vi.fn();const touch=(type:string,y:number)=>deck.dispatchEvent(new PointerEvent(type,{pointerId:1,isPrimary:true,pointerType:'touch',button:0,clientX:180,clientY:y,cancelable:true}));touch('pointerdown',400);touch('pointermove',180);touch('pointerup',180);expect(s.root.querySelector('.discovery-count')!.textContent).toBe('2 / 6');expect(s.open).not.toHaveBeenCalled();s.clean();});
  it('returns to the current card when the gesture is cancelled',()=>{const s=setup();const deck=s.root.querySelector<HTMLElement>('.discovery-deck')!;deck.setPointerCapture=vi.fn();for(const [type,y] of [['pointerdown',400],['pointermove',180],['pointercancel',180]] as const)deck.dispatchEvent(new PointerEvent(type,{pointerId:1,isPrimary:true,pointerType:'touch',button:0,clientX:180,clientY:y,cancelable:true}));expect(s.root.querySelector('.discovery-count')!.textContent).toBe('1 / 6');s.clean();});
+});
+
+describe('Immersive discovery continuity',()=>{
+ it('promotes the same loaded neighboring image instead of rebuilding it',async()=>{const s=setup();const image=s.root.querySelector('[data-position="1"] img');await s.discovery.move(1);expect(s.root.querySelector('[data-position="0"] img')).toBe(image);s.clean();});
+ it('brings the next image from depth to its exact full-size resting plane',()=>{expect(discoveryPose(0,500).incoming).toContain('-260px');expect(discoveryPose(-500,500)).toEqual({direction:1,active:'translate3d(0,-500px,-220px) rotateX(20deg)',incoming:'translate3d(0,0px,0px) rotateX(0deg)'});});
+ it('uses shorter remaining travel for a long or fast swipe without an abrupt snap',()=>{expect(discoveryDuration(0,0,500)).toBe(360);expect(discoveryDuration(-250,-1,500)).toBe(220);expect(discoveryDuration(-20,-.1,500)).toBeGreaterThan(300);});
 });

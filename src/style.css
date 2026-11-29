@@ -87,3 +87,33 @@ html{scrollbar-gutter:stable}
  .discovery-message{grid-column:2;grid-row:4;padding-left:14px}
  .discovery-bottom{grid-column:1/-1;grid-row:5}
 }
+/* Reels-like viewing gives the complete artwork the available width. */
+@media(max-width:700px){
+ body.discovering{background:#101113;color:#f5f5f7}
+ .discovering .masthead{min-height:52px;height:52px;padding:4px 14px;background:#101113;color:#f5f5f7}
+ .discovering .toolbar-leading{height:44px}.discovering #sidebar-toggle{color:#e4e4e8}
+ .discovering .view-switcher{background:#292a2e}.discovering .view-switcher button{color:#b9b9c0}.discovering .view-switcher button[aria-current=page]{background:#45464c;color:#fff;box-shadow:none}
+ .discovering #exhibition{height:calc(100dvh - 52px);min-height:0}
+ .mobile-discovery{color:#f5f5f7;grid-template-rows:44px minmax(120px,1fr) auto 44px 22px 48px}
+ .discovery-themes{padding:0 8px;gap:0}.discovery-themes button{color:#b9b9c0;font-size:12px;padding:0 11px}.discovery-themes button[aria-pressed=true]{color:#fff;border-bottom-color:#fff}
+ .discovery-deck{perspective:760px;isolation:isolate}
+ .discovery-cards{inset:10px 0 16px}
+ .discovery-card img{border-radius:0;background:#25262b}
+ .discovery-card[data-position="1"]{transform:translate3d(0,64px,-260px) rotateX(-10deg)}
+ .discovery-card[data-position="-1"]{transform:translate3d(0,-64px,-260px) rotateX(10deg)}
+ .discovery-deck:active .discovery-card{will-change:transform}
+ .discovery-card:not(.loaded):not(.failed)::before{background:#25262b}
+ .discovery-card.failed span,.discovery-collection,.discovery-count,.discovery-message{color:#b9b9c0}
+ .discovery-meta{min-height:60px;padding:8px 16px 4px}.discovery-collection{font-size:11px;margin-bottom:4px}.discovery-title{font-size:18px;letter-spacing:-.25px}
+ .discovery-actions{padding:0 8px;gap:2px}.discovery-actions>button{color:#f5f5f7}.discovery-actions>button[aria-pressed=true]{color:#90c6ff}.discovery-actions button:hover,.discovery-bottom button:hover,.discovery-themes button:hover{background:#ffffff0c}
+ .discovery-directions button{color:#f5f5f7}
+ .discovery-message{font-size:10px;padding:2px 16px}
+ .discovery-bottom{border-top-color:#303136;margin-top:0}.discovery-bottom button{min-height:48px;color:#b9b9c0;font-size:12px}.discovery-bottom button[aria-current=page]{color:#fff}
+ .discovery-empty p{color:#b9b9c0}.discovery-empty button{color:#90c6ff}
+ .discovery-deck:focus-visible{outline-color:#90c6ff}
+}
+@media(max-width:700px) and (min-width:500px) and (orientation:landscape){
+ .mobile-discovery{grid-template-rows:44px minmax(0,1fr) 44px 22px 48px}
+ .discovery-meta{min-height:52px}.discovery-collection{display:none}.discovery-cards{inset:0 8px 6px}
+}
+@media(max-width:700px){.discovering .sidebar{color:var(--text)}}
