@@ -15,7 +15,7 @@ Public gallery of the existing mythology archive. Preserve the original 156 work
 Title/scene search, collection filters, thematic routes, permanent artwork links, full-frame viewing, keyboard access, reduced-motion and WebGL fallbacks. Original production files, reference images and unverified paintings stay outside the public gallery. No visitor accounts, sales, uploads or generation tools.
 
 ## Brand Commitments
-Design.for.art identity and existing artwork. User chose an Apple Photos–style library with Apple design-system guidance and public GitHub Pages hosting. Supplied captions and legal wording remain exact. No custom-domain changes requested.
+Design.for.art identity and existing artwork. Apple media-viewing conventions, system typography, a focused artwork entrance, a searchable index, and public GitHub Pages hosting. Supplied captions and legal wording remain exact. No custom-domain changes requested.
 
 ## Evidence on Hand
 artworks.json is the public manifest. public/art contains the optimized viewing images and thumbnails. Original creation dates and Instagram posting status are not established by the inventory.

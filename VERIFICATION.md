@@ -35,3 +35,13 @@ GitHub Pages project paths are tested by an additional integration test. The bui
 All 53 tests pass, including publication tests for static artwork metadata, HTML escaping, canonical URLs under a deployment subdirectory, distinct JPEG previews, image dimensions, and sitemap coverage. The GitHub Pages production build checks 160 works, 92 source captions, and 320 gallery image assets.
 
 Each generated artwork page is checked for its own title, description, canonical URL, preview image, and GitHub Pages asset prefix. Every sharing JPEG preserves the complete composition and source aspect ratio without upscaling. The sitemap includes the library and all 160 artwork URLs. Sharing images are separate from the gallery's displayed assets and load only when requested. Receiving services may cache or crop previews; these checks do not assert how a particular messaging app will display them.
+
+## Focused viewing revision · 29 November 2026
+
+The entrance now presents a complete artwork, source description, and bounded previous/next controls. The searchable index is a separately named mode. Collection navigation is closed and inert by default. CSS perspective replaces the WebGL entrance, so browsing remains available when a graphics context cannot be created.
+
+All 66 tests pass, including the focused gallery's bounded navigation, seven-work strip, thematic sequences, keyboard selection, horizontal swipe versus vertical scroll, saved-work persistence, unavailable storage, empty recovery, failed-image retry, and late image events after disposal. Acceptance tests cover reduced-motion entry, focused browsing URLs, malformed artwork URLs, delayed index creation, GitHub Pages paths, and collection-drawer keyboard recovery. The production build preserves 160 works, 92 source captions, 320 source-derived gallery assets, and all sharing metadata.
+
+Rendered checks at 1440 × 900 and 390 × 844 confirm that neighboring planes stay within the stage, descriptions remain separate, images retain 4:5 proportions, and the phone document has no horizontal overflow. Phone controls sit below the image. The themed viewer advances within the chosen sequence and returns to the work last viewed. Search for Nataraja returns the matching work. Saved-work add/remove and empty-state recovery were checked through the UI. Test saves were removed afterward. Screenshots are retained in the workspace's outputs/designfor-art-focused directory.
+
+The layout detector returned no findings. Captured views are rendering evidence, not user research or a review of religious iconography.

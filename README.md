@@ -1,6 +1,6 @@
 # Design.for.art — Artwork Library
 
-An Apple Photos–style public library of 160 mythological artworks across four collections. Built with Vite, TypeScript and an optional Three.js spatial view.
+A public gallery of 160 mythological artworks across four collections. A focused media view leads with one complete image, its description, and neighboring works in depth. A separate artwork index supports search and collection browsing. Built with Vite and TypeScript.
 
 Live: https://parthawe.github.io/designfor-art-gallery/
 
@@ -23,19 +23,19 @@ npm run preview
 - `artworks.json`: the single artwork manifest, including stable IDs, original titles, original collections, dimensions, descriptive alt text, asset URLs, available source captions, process notes and archive-relative provenance.
 - `public/art/`: 320 optimized full-view and thumbnail WebP assets. Viewing images are 1080 × 1350; thumbnails are 360 × 450. Compositions are complete, with no crop, creative recoloring or upscale.
 - `src/main.ts`: semantic archive, URL/history state and full-frame artwork viewer.
-- `src/spatial.ts`: lazy-loaded WebGL renderer, bounded pan/zoom, raycast selection, reset and rearrangement. At most five artwork textures are active. Textures and renderer are disposed on route/view changes.
+- `src/focus-gallery.ts`: responsive focused gallery, bounded horizontal navigation, three image planes, a seven-work thumbnail strip, source descriptions, on-device saves, sharing, and image retry. CSS perspective supplies depth without WebGL.
 - `src/routes.ts`: the four curatorial routes. These are separate from the four source collections.
 - `scripts/`: manifest checks, asset preparation and static route generation.
 
-The earlier CSS 3D prototype remains in Git history. Its public repository is separate. This release uses the requested `Parthawe/designfor-art-gallery` repository with GitHub Pages hosting. The earlier Sites deployment remains unchanged; no custom-domain configuration is changed.
-
 ## Explore
 
-The library grid opens first on every screen. Collections and thematic exhibitions are available from the sidebar; phones use a collection drawer. The optional spatial view remains one click away. Drag to pan, scroll or use the zoom buttons to move closer, and select an image. Shift-drag a work to reposition it. Rearrange creates a different bounded arrangement; Reset view restores the initial layout and camera. These layout changes are visitor-local; no server edits or uploads occur.
+Gallery opens first with Krishna Under Govardhan and all 160 works available through previous/next controls, horizontal swipes, keyboard navigation, and a nearby-artwork strip. The selected work stays complete and unaltered. Neighboring images recede into depth and are clipped to their stage so they cannot obscure the description. The four thematic routes select their original curated sequences.
 
-Phones and reduced-motion visitors open All works first. Spatial view remains an explicit option. If WebGL creation fails or its context is lost, the archive opens automatically with an explanation. Search, source-collection filters, empty results and image failures have recovery controls.
+All artwork opens a searchable index with source-collection filters. Collections and thematic navigation also remain available from the header menu. The collection drawer is closed and inert until opened. The gallery mounts only the active full image and up to two neighbors; the full index is created when requested.
 
-Keyboard: Tab reaches all controls and artwork links. On the spatial stage, arrows pan, +/− zoom and Home resets. Native dialogs contain focus; Escape closes the artwork; left/right selects previous/next work. Every artwork has a permanent `/work/<id>` URL. Its query preserves the browsing view, search, collection and thematic route. Browser Back restores those values and browsing scroll.
+Reduced-motion visitors begin in All artwork. They can explicitly choose Gallery, where adjacent planes are hidden and selection changes directly. Resizing or changing the motion preference cancels transitions without resetting the selected work. Failed images offer retry, failed storage reports that saving is unavailable, and an empty saved collection has a route back to all works.
+
+Keyboard: Tab reaches all controls. In Gallery, Left/Right navigate; on the artwork stage, Home/End select the endpoints and Enter opens the current work. Escape closes a viewer or collection drawer. The full viewer retains paging, zoom, source captions, attribution, and permanent `/work/<id>/` links. Closing it returns to the work last viewed within the current gallery or thematic sequence. Gallery URLs retain the focused artwork through `focus=<id>`.
 
 ## Add future artwork
 
@@ -77,10 +77,10 @@ The production build writes Open Graph and Twitter card metadata into each artwo
 
 Sharing previews can be cached or cropped by the receiving service. The gallery's own artwork views continue to show the complete composition.
 
-## Mobile discovery
+## Responsive viewing and saved works
 
-On phones, Spatial view opens a vertical 3D card deck instead of a small free-pan canvas. Swipe up/down, use the Previous/Next artwork controls, or focus the deck and use arrow keys. All artwork interleaves the four source collections without duplicates. Theme tabs keep their curated routes. Tap a work or View artwork to open the existing zoomable viewer; closing returns to the deck.
+The same gallery and artwork sequence work on desktop and phone. On desktop the description sits beside the image; on phones it follows the image, with navigation controls outside the composition and a horizontally scrolling theme selector. Vertical page scrolling stays available while horizontal swipes change artwork.
 
-Saved works are stored only in this browser's localStorage (`designfor-art:saved`). They are not synced, uploaded or associated with an account. Clearing site data removes them. If storage is unavailable, saving reports an error. Share uses the device's share sheet where available and otherwise copies the permanent artwork URL. The deck keeps only the current image and adjacent works mounted. No WebGL is required for mobile discovery; reduced motion removes the depth animation.
+Saved works are stored only in this browser's localStorage (`designfor-art:saved`). They are not synced, uploaded or associated with an account. Clearing site data removes them. Share uses the device's share sheet where available and otherwise copies the permanent artwork URL. No popularity counts, rankings, or personalization are implied.
 
 The four approved works from the November 28 batch have been added to Daily studies. Their source captions remain verbatim, and full-resolution/thumbnail review notes are retained in their process notes. Original production PNGs and private staging records remain outside this repository.
