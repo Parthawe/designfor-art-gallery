@@ -1,6 +1,6 @@
 # Design.for.art — Artwork Library
 
-An Apple Photos–style public library of 156 mythological artworks across four collections. Built with Vite, TypeScript and an optional Three.js spatial view.
+An Apple Photos–style public library of 160 mythological artworks across four collections. Built with Vite, TypeScript and an optional Three.js spatial view.
 
 Live: https://parthawe.github.io/designfor-art-gallery/
 
@@ -21,7 +21,7 @@ npm run preview
 ## Source structure
 
 - `artworks.json`: the single artwork manifest, including stable IDs, original titles, original collections, dimensions, descriptive alt text, asset URLs, available source captions, process notes and archive-relative provenance.
-- `public/art/`: 312 optimized full-view and thumbnail WebP assets. Viewing images are 1080 × 1350; thumbnails are 360 × 450. Compositions are complete, with no crop, creative recoloring or upscale.
+- `public/art/`: 320 optimized full-view and thumbnail WebP assets. Viewing images are 1080 × 1350; thumbnails are 360 × 450. Compositions are complete, with no crop, creative recoloring or upscale.
 - `src/main.ts`: semantic archive, URL/history state and full-frame artwork viewer.
 - `src/spatial.ts`: lazy-loaded WebGL renderer, bounded pan/zoom, raycast selection, reset and rearrangement. At most five artwork textures are active. Textures and renderer are disposed on route/view changes.
 - `src/routes.ts`: the four curatorial routes. These are separate from the four source collections.
@@ -43,12 +43,12 @@ Keyboard: Tab reaches all controls and artwork links. On the spatial stage, arro
 2. Confirm the image is project-generated and suitable to publish. Do not import reference screenshots, profile experiments, video-development frames or unverified supplemental paintings.
 3. Add a record to `artworks.json` with a unique, stable lowercase hyphenated ID. Do not change existing IDs. Preserve source titles and supplied legal text exactly. Use `sourceCaption: null` when no caption is recovered, and identify filename-derived titles as catalog labels. Do not infer creation or Instagram-posting dates.
 4. Add uncropped WebP derivatives to `public/art/`: one viewing image no larger than the original and one thumbnail. `ART_ARCHIVE=/absolute/private/archive npm run prepare:art` can rebuild them from the manifest's archive-relative provenance paths. No filters are applied.
-5. Update the release-count assertions in `scripts/check-manifest.mjs` after intentionally adding works and captions. Update `src/routes.ts` only if the work belongs in a curated passage.
+5. A four-work batch with a verified local review record can be imported using `node scripts/import-approved-batch.mjs /absolute/private/batch-folder`. The importer checks review status, original hashes, captions and duplicate images, and prepares only optimized public assets. Update the release-count assertions in `scripts/check-manifest.mjs` after intentionally adding works and captions. Update `src/routes.ts` only if the work belongs in a curated passage.
 6. Run `npm run build`, inspect desktop/mobile and full-frame views, then merge to main. GitHub Actions runs the tests and build, uploads dist, and deploys GitHub Pages.
 
 ## Attribution and content limits
 
-88 works have recovered captions, kept verbatim including historic handles and legal wording. 68 earlier works use descriptive catalog titles. The inventory does not establish which images have been posted to Instagram. Source folder labels are provenance, not verified creation dates.
+92 works have source captions, kept verbatim including historic handles and legal wording. 68 earlier works use descriptive catalog titles. The inventory does not establish which images have been posted to Instagram. Source folder labels are provenance, not verified creation dates.
 
 156 originals were checked for exact byte/pixel duplicates. Visual inventory review was at contact-sheet scale, not individual full-resolution anatomy or iconography approval. Four supplemental paintings remain excluded pending verification. Original production files and private inventories are not published. See `MANIFEST-NOTES.md` and `INVENTORY-NOTES.md`.
 
@@ -74,3 +74,5 @@ Open the project URL printed by Vite. The default local dev build still works at
 On phones, Spatial view opens a vertical 3D card deck instead of a small free-pan canvas. Swipe up/down, use the Previous/Next artwork controls, or focus the deck and use arrow keys. All artwork interleaves the four source collections without duplicates. Theme tabs keep their curated routes. Tap a work or View artwork to open the existing zoomable viewer; closing returns to the deck.
 
 Saved works are stored only in this browser's localStorage (`designfor-art:saved`). They are not synced, uploaded or associated with an account. Clearing site data removes them. If storage is unavailable, saving reports an error. Share uses the device's share sheet where available and otherwise copies the permanent artwork URL. The deck keeps only the current image and adjacent works mounted. No WebGL is required for mobile discovery; reduced motion removes the depth animation.
+
+The four approved works from the November 28 batch have been added to Daily studies. Their source captions remain verbatim, and full-resolution/thumbnail review notes are retained in their process notes. Original production PNGs and private staging records remain outside this repository.

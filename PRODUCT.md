@@ -9,7 +9,7 @@ web
 Visitors arriving from @design.for.art who want to browse the project's artwork and view individual images at full size.
 
 ## Product Purpose
-Public gallery of the existing mythology archive. Preserve 156 unique works across four source collections and all 88 recovered captions.
+Public gallery of the existing mythology archive. Preserve the original 156 works and 88 recovered captions, plus four reviewed additions with supplied captions: 160 works and 92 source captions across four collections.
 
 ## Capabilities and Constraints
 Title/scene search, collection filters, thematic routes, permanent artwork links, full-frame viewing, keyboard access, reduced-motion and WebGL fallbacks. Original production files, reference images and unverified paintings stay outside the public gallery. No visitor accounts, sales, uploads or generation tools.
