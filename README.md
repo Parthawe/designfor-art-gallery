@@ -69,6 +69,14 @@ GITHUB_PAGES=true npm run preview
 
 Open the project URL printed by Vite. The default local dev build still works at `/`.
 
+## Artwork link previews
+
+The production build writes Open Graph and Twitter card metadata into each artwork's static HTML. Links identify the selected artwork before JavaScript runs, with its source title, description or alt text, canonical URL, and an uncropped JPEG preview. The library uses Krishna Under Govardhan as its cover. Preview JPEGs are generated into `dist/share/` at build time; original production images stay private.
+
+`dist/sitemap.xml` lists the library and every artwork URL without browsing filters or invented modification dates. The default publication address is `https://parthawe.github.io/designfor-art-gallery/`. For another deployment, set `SITE_URL` to its complete HTTPS base URL, including any subdirectory, when building. Also configure Vite's base for that deployment. The generated `robots.txt` references the sitemap; on GitHub project Pages, crawler directives are controlled at the domain root rather than this subdirectory.
+
+Sharing previews can be cached or cropped by the receiving service. The gallery's own artwork views continue to show the complete composition.
+
 ## Mobile discovery
 
 On phones, Spatial view opens a vertical 3D card deck instead of a small free-pan canvas. Swipe up/down, use the Previous/Next artwork controls, or focus the deck and use arrow keys. All artwork interleaves the four source collections without duplicates. Theme tabs keep their curated routes. Tap a work or View artwork to open the existing zoomable viewer; closing returns to the deck.
