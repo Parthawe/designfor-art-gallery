@@ -25,3 +25,17 @@ describe('Touch paging integration',()=>{
  it('returns home when the browser cancels the gesture',()=>{const {host,commit,touch}=setup();touch('pointerdown',300);touch('pointermove',120);touch('pointercancel',120);expect(commit).not.toHaveBeenCalled();expect(host.querySelector('.image-page-track')).toBeNull();host.remove();});
  it('cancels horizontal paging when a second finger begins a pinch',()=>{const {host,commit,touch}=setup();touch('pointerdown',300);touch('pointermove',120);touch('pointerdown',180,100,false);touch('pointerup',120);expect(commit).not.toHaveBeenCalled();expect(host.querySelector('.image-page-track')).toBeNull();host.remove();});
 });
+
+describe('Repeated input during animated paging',()=>{
+ async function withAnimation(run:(finish:()=>void,commit:ReturnType<typeof vi.fn>,pager:ImagePager,host:HTMLElement)=>Promise<void>){
+  const descriptor=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'animate');
+  let resolve:()=>void=()=>{};
+  Object.defineProperty(HTMLElement.prototype,'animate',{configurable:true,value:()=>({finished:new Promise<void>(r=>{resolve=r;}),cancel:vi.fn()})});
+  const host=document.createElement('div');host.innerHTML='<img id="work-image" src="current.webp">';Object.defineProperty(host,'clientWidth',{value:390});document.body.append(host);
+  const commit=vi.fn(),pager=new ImagePager(host,()=>false,d=>({src:`next-${d}.webp`,alt:''}),commit);
+  try{await run(()=>resolve(),commit,pager,host);}finally{pager.cancel();host.remove();if(descriptor)Object.defineProperty(HTMLElement.prototype,'animate',descriptor);else delete (HTMLElement.prototype as Partial<HTMLElement>).animate;}
+ }
+ it('retains one pending arrow press without building a long queue',async()=>{await withAnimation(async(finish,commit,pager,host)=>{pager.go(1);pager.go(1);pager.go(1);finish();await Promise.resolve();expect(commit.mock.calls).toEqual([[1]]);expect(host.querySelector('.image-page-track')).not.toBeNull();finish();await Promise.resolve();expect(commit.mock.calls).toEqual([[1],[1]]);expect(host.querySelector('.image-page-track')).toBeNull();});});
+ it('uses the latest direction when the visitor reverses their keys',async()=>{await withAnimation(async(finish,commit,pager)=>{pager.go(1);pager.go(1);pager.go(-1);finish();await Promise.resolve();finish();await Promise.resolve();expect(commit.mock.calls).toEqual([[1],[-1]]);});});
+ it('does not navigate after the viewer closes during a pending slide',async()=>{await withAnimation(async(finish,commit,pager,host)=>{pager.go(1);pager.go(1);pager.cancel();finish();await Promise.resolve();expect(commit).not.toHaveBeenCalled();expect(host.querySelector('.image-page-track')).toBeNull();});});
+});

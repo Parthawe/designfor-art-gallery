@@ -21,8 +21,15 @@ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const sharedImage=new SharedImageMotion(artwork,$('full-image'),()=>reduced.matches);
 let originImage:HTMLImageElement|null=null,originId:string|null=null;
 const adjacent=(delta:number)=>{const list=visible.some(w=>w.id===current?.id)?visible:works;const n=list.findIndex(w=>w.id===current?.id);return list[(n+delta+list.length)%list.length];};
-const imageCache=new Map<string,HTMLImageElement>();
-function warmNeighbors(){for(const d of [-1,0,1]){const w=adjacent(d);if(!imageCache.has(w.id)){const img=new Image();img.decoding='async';img.src=assetURL(w.image);imageCache.set(w.id,img);void img.decode().catch(()=>{});}}for(const id of imageCache.keys())if(![-1,0,1].some(d=>adjacent(d).id===id))imageCache.delete(id);}
+const imageCache=new Map<string,HTMLImageElement>(),previewCache=new Map<string,HTMLImageElement>();
+function warmNeighbors(){
+ const neighbors=[-1,0,1].map(adjacent),ids=new Set(neighbors.map(w=>w.id));
+ for(const w of neighbors){
+  if(!previewCache.has(w.id)){const img=new Image();img.decoding='async';img.src=assetURL(w.thumbnail);previewCache.set(w.id,img);void img.decode().catch(()=>{});}
+  if(!imageCache.has(w.id)){const img=new Image();img.decoding='async';img.fetchPriority='low';img.src=assetURL(w.image);imageCache.set(w.id,img);void img.decode().catch(()=>{});}
+ }
+ for(const cache of [imageCache,previewCache])for(const id of cache.keys())if(!ids.has(id))cache.delete(id);
+}
 const pager=new ImagePager($('full-image'),()=>reduced.matches,d=>{const w=adjacent(d),cached=imageCache.get(w.id);return {src:cached?.complete&&cached.naturalWidth?cached.src:assetURL(w.thumbnail),alt:w.alt};},d=>{if(current)openWork(adjacent(d).id);});
 const defaultView=()=>'archive' as const;
 function readState():ViewState{const p=new URLSearchParams(location.search);return {view:p.get('view')==='archive'?'archive':p.get('view')==='space'?'space':defaultView(),route:Math.max(0,Math.min(3,Number(p.get('route'))||0)),query:p.get('q')||'',collection:p.get('collection')||'',layout:Math.max(0,Math.floor(Number(p.get('layout'))||0))};}
@@ -57,7 +64,7 @@ function loadFullImage(w:Artwork,sharedOpening=false){
 }
 
 function closeDialog(){
- pager.cancel();imageRequest++;
+ const pagingFrame=pager.currentFrame();pager.cancel();imageRequest++;
  if(artwork.open){
   const id=current?.id;
   const thumbnails=Array.from(document.querySelectorAll<HTMLImageElement>('img[data-artwork-id]'));
@@ -68,7 +75,7 @@ function closeDialog(){
    const focusTarget=thumbnail?.closest('a')||opener;
    focusTarget?.focus({preventScroll:true});
   };
-  sharedImage.close(image,thumbnail,reveal);
+  sharedImage.close(image,thumbnail,reveal,pagingFrame);
  }
  current=null;document.title='Design.for.art · Artwork Library';
 }

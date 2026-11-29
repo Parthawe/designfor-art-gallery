@@ -42,10 +42,10 @@ export class SharedImageMotion {
   const image=this.create(src,destination,this.dialog);
   this.play(image,[{transform:imageTransform(source,destination),borderRadius:radius},{transform:'translate3d(0,0,0) scale(1)',borderRadius:'0px'}],360);
  }
- close(image:HTMLImageElement,thumbnail:HTMLImageElement|null,reveal:()=>void){
+ close(image:HTMLImageElement,thumbnail:HTMLImageElement|null,reveal:()=>void,frame?:{rect:ImageRect;src:string}){
   // Capture the current transformed frame before cancelling an interrupted opening.
-  const from=this.flight?.getBoundingClientRect()||image.getBoundingClientRect();
-  const src=this.flight?.src||image.currentSrc||image.src;
+  const from=frame?.rect||this.flight?.getBoundingClientRect()||image.getBoundingClientRect();
+  const src=frame?.src||this.flight?.src||image.currentSrc||image.src;
   this.clear();
   if(this.reduced()||!thumbnail||typeof image.animate!=='function'||!valid(from)){reveal();return;}
   // The library may be scrolled or the visitor may have navigated to another work.

@@ -13,6 +13,7 @@ export class ImagePager {
  private pointer:{id:number;x:number;y:number;lastX:number;time:number;velocity:number;axis:''|'x'|'y'}|null=null;
  private busy=false;
  private serial=0;
+ private queued=0;
  constructor(private host:HTMLElement,private reduced:()=>boolean,private neighbor:(delta:number)=>PageImage,private commit:(delta:number)=>void){
   host.addEventListener('pointerdown',e=>this.down(e));
   host.addEventListener('pointermove',e=>this.move(e));
@@ -30,6 +31,11 @@ export class ImagePager {
    pane.append(image);track.append(pane);
   }
   this.host.append(track);this.host.classList.add('image-paging');this.track=track;
+ }
+ currentFrame(){
+  const image=this.track?.children[1]?.querySelector('img');
+  if(!image)return undefined;
+  return {rect:image.getBoundingClientRect(),src:image.currentSrc||image.src};
  }
  private down(e:PointerEvent){
   if(!e.isPrimary){this.cancel();return;}
@@ -68,15 +74,17 @@ export class ImagePager {
   if(token!==this.serial)return;
   // Commit synchronously underneath the track so the image never flashes empty.
   if(delta)this.commit(delta);
-  this.cancel();
+  const queued=this.queued;this.cancel();
+  if(queued)this.go(queued);
  }
  go(delta:number){
-  if(this.busy||this.pointer)return;
+  if(this.pointer)return;
+  if(this.busy){this.queued=delta;return;}
   if(this.reduced()){this.commit(delta);return;}
   this.prepare();void this.settle(delta);
  }
  cancel(){
-  this.serial++;this.pointer=null;this.animation?.cancel();this.animation=null;
+  this.serial++;this.queued=0;this.pointer=null;this.animation?.cancel();this.animation=null;
   this.track?.remove();this.track=null;this.offset=0;this.busy=false;
   this.host.classList.remove('image-paging');
  }
