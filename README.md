@@ -68,3 +68,9 @@ GITHUB_PAGES=true npm run preview
 ```
 
 Open the project URL printed by Vite. The default local dev build still works at `/`.
+
+## Mobile discovery
+
+On phones, Spatial view opens a vertical 3D card deck instead of a small free-pan canvas. Swipe up/down, use the Previous/Next artwork controls, or focus the deck and use arrow keys. All artwork interleaves the four source collections without duplicates. Theme tabs keep their curated routes. Tap a work or View artwork to open the existing zoomable viewer; closing returns to the deck.
+
+Saved works are stored only in this browser's localStorage (`designfor-art:saved`). They are not synced, uploaded or associated with an account. Clearing site data removes them. If storage is unavailable, saving reports an error. Share uses the device's share sheet where available and otherwise copies the permanent artwork URL. The deck keeps only the current image and adjacent works mounted. No WebGL is required for mobile discovery; reduced motion removes the depth animation.
