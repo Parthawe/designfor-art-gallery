@@ -9,6 +9,8 @@ interface Options {
   reduced:()=>boolean;
   initialTheme:number;
   initialID?:string;
+  initialSaved?:boolean;
+  onSaved?:(saved:boolean)=>void;
   onTheme:(theme:number)=>void;
   onChange:(work:Artwork, list:Artwork[])=>void;
 }
@@ -94,15 +96,15 @@ export class FocusGallery {
       setTimeout(()=>{this.suppressClick=false;},0);
     };
     this.stage.onpointercancel=()=>{this.pointer=null;this.suppressClick=false;};
-    this.theme=options.initialTheme;
+    this.theme=options.initialTheme;this.savedOnly=!!options.initialSaved;
     this.setList(options.initialID);
     this.revealTheme();
   }
   private current(){return this.list[this.index];}
   private find<T extends HTMLElement=HTMLElement>(selector:string){return this.root.querySelector<T>(selector)!;}
   private revealTheme(){this.root.querySelector<HTMLElement>('[data-theme][aria-pressed="true"]')?.scrollIntoView?.({block:'nearest',inline:'nearest'});}
-  private setTheme(theme:number){this.theme=theme;this.savedOnly=false;this.options.onTheme(theme);this.setList();this.revealTheme();}
-  private setSaved(){this.savedOnly=true;this.setList();this.revealTheme();}
+  private setTheme(theme:number){this.theme=theme;this.savedOnly=false;this.options.onSaved?.(false);this.options.onTheme(theme);this.setList();this.revealTheme();}
+  private setSaved(){this.savedOnly=true;this.options.onSaved?.(true);this.setList();this.revealTheme();}
   private setList(id?:string){
     this.list=this.savedOnly?this.works.filter(work=>this.saved.has(work.id)):this.themes[this.theme]?this.themes[this.theme].ids.map(id=>this.works.find(work=>work.id===id)!).filter(Boolean):this.works;
     this.index=id?Math.max(0,this.list.findIndex(work=>work.id===id)):0;this.paint(false);
@@ -125,10 +127,11 @@ export class FocusGallery {
         card=document.createElement('button');card.className='focus-card';card.dataset.workId=item.id;card.setAttribute('type','button');
         const image=new Image();image.width=item.width;image.height=item.height;image.decoding='async';image.draggable=false;
         const target=card;
-        image.onload=()=>{target.classList.add('loaded');if(!this.disposed&&this.root.contains(target)&&target.dataset.position==='0')this.find('.focus-retry').hidden=true;};
-        image.onerror=()=>{target.classList.add('failed');if(!this.disposed&&this.root.contains(target)&&target.dataset.position==='0')this.find('.focus-retry').hidden=false;};
-        image.src=this.options.asset(item.image);card.append(image);
+        image.onload=()=>{target.classList.remove('failed');target.classList.add('loaded');target.setAttribute('aria-busy','false');if(!this.disposed&&this.root.contains(target)&&target.dataset.position==='0')this.find('.focus-retry').hidden=true;};
+        image.onerror=()=>{target.classList.add('failed');target.setAttribute('aria-busy','false');if(!this.disposed&&this.root.contains(target)&&target.dataset.position==='0')this.find('.focus-retry').hidden=false;};
+        image.fetchPriority=delta?'low':'high';image.src=this.options.asset(item.image);card.append(image);
       }
+      card.setAttribute('aria-busy',String(!card.classList.contains('loaded')&&!card.classList.contains('failed')));
       card.dataset.position=String(delta);card.tabIndex=delta?-1:0;
       card.setAttribute('aria-hidden',String(delta!==0));
       card.setAttribute('aria-label',`Open ${displayTitle(item)}`);

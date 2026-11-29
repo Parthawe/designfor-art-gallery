@@ -45,3 +45,13 @@ All 66 tests pass, including the focused gallery's bounded navigation, seven-wor
 Rendered checks at 1440 × 900 and 390 × 844 confirm that neighboring planes stay within the stage, descriptions remain separate, images retain 4:5 proportions, and the phone document has no horizontal overflow. Phone controls sit below the image. The themed viewer advances within the chosen sequence and returns to the work last viewed. Search for Nataraja returns the matching work. Saved-work add/remove and empty-state recovery were checked through the UI. Test saves were removed afterward. Screenshots are retained in the workspace's outputs/designfor-art-focused directory.
 
 The layout detector returned no findings. Captured views are rendering evidence, not user research or a review of religious iconography.
+
+## Saved state, retry and sharing corrections · 29 November 2026
+
+All 72 tests pass. Six added regression tests cover saved-view URL restoration, changing themes out of Saved, empty Saved URLs, canonical copy links, successful image retry recovery, and saved-only selection. TypeScript, the 160-work manifest check and the production build pass.
+
+Saved mode now survives refresh through `saved=1` in browsing URLs. An empty Saved list retains that state too. Successful image retries remove the failure styling and stop announcing a busy image. Active-image request priority is set before the request starts. Shared artwork links omit personal browsing filters; internal navigation still retains them.
+
+Browser checks against the built release at 1440 × 900 and 390 × 844 passed: Saved refresh restored the saved sequence and selected work; changing to All works cleared Saved mode; arrow-key viewer paging advanced from Krishna to Vithoba; closing returned focus to Vithoba's gallery thumbnail. Volume 02 filtering produced 20 works, and an unmatched search offered Clear filters. The desktop and phone screenshots show complete portrait images with controls outside the artwork. No console errors were captured during this flow. The temporary Krishna save was removed afterward without clearing existing saved works.
+
+These browser checks do not verify physical touch, iPhone Safari, Android Chrome, screen-reader speech, slow-device performance or messaging-app previews. The original 156 artworks still need individual full-size content reviews. No additional original caption records were found in the local archive; 68 remain unrecovered. No creation dates or captions were invented.
