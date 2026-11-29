@@ -1,7 +1,13 @@
 node_modules/
+dist/
+.cache/
 .DS_Store
 inventory.json
 supplemental-candidates.json
-.openai/source-sync.json
 inventory-review/
 inventory_assets.py
+.openai/source-sync.json
+.openai/source-workflow.json
+.env
+.env.*
+!.env.example

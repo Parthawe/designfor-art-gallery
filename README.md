@@ -1,43 +1,57 @@
-# Design.for.art — A study in scale
+# Design.for.art — spatial atlas
 
-A spatial exhibition and searchable archive of 156 mythological image studies.
+A public exhibition of 156 mythological image studies across four archival collections. Built with Vite, TypeScript and Three.js.
 
-## Run
+Live: https://design-for-art-gallery.pawar-d-parth.chatgpt.site/
+
+## Develop and build
+
+Requires Node 20.19+ or 22.12+.
 
 ```sh
-npm install
-npm run build
+npm ci
 npm run dev
+npm test
+npm run build
+npm run preview
 ```
 
-Open http://localhost:4173. The committed `dist/art` directory contains optimized, uncropped WebP derivatives. No source PNGs, third-party reference screenshots, private account data or experimental video frames are included.
+`npm run check` checks TypeScript, unique manifest IDs, source-caption coverage, dimensions and asset aspect ratios. When the private inventory is locally available, it also verifies captions verbatim and original hashes. The production build emits static HTML entry points for every `/work/<id>/` URL, so refresh does not rely on an unknown SPA fallback.
 
-`src/` holds the interface. `catalog.json` holds IDs, titles, archival collections, scene notes where recovered, original-file hashes and archive-relative provenance. `PLAN.md` records the creative directions and references. `INVENTORY-NOTES.md` records exclusions and review limits.
+## Source structure
 
-The build uses the committed public catalog and derivatives on a fresh clone. When a private local `inventory.json` is available, it can regenerate derivatives from the original archive. This private inventory is intentionally ignored because it contains machine-specific absolute paths.
+- `artworks.json`: the single artwork manifest, including stable IDs, original titles, original collections, dimensions, descriptive alt text, asset URLs, available source captions, process notes and archive-relative provenance.
+- `public/art/`: 312 optimized full-view and thumbnail WebP assets. Viewing images are 1080 × 1350; thumbnails are 360 × 450. Compositions are complete, with no crop, creative recoloring or upscale.
+- `src/main.ts`: semantic archive, URL/history state and full-frame artwork viewer.
+- `src/spatial.ts`: lazy-loaded WebGL renderer, bounded pan/zoom, raycast selection, reset and rearrangement. At most five artwork textures are active. Textures and renderer are disposed on route/view changes.
+- `src/routes.ts`: the four curatorial routes. These are separate from the four source collections.
+- `scripts/`: manifest checks, asset preparation and static route generation.
 
-## Navigation
+The earlier CSS 3D prototype remains in Git history. Its public repository is separate. This release uses the requested `Parthawe/designfor-art-gallery` repository and the existing Sites project. No custom-domain configuration is changed.
 
-- Exhibition: four curated paths, each with five works placed in depth. Use the slider, arrow buttons or left/right keys on the stage.
-- Index: all 156 works, with text search and archival collection filtering.
-- Full-frame viewer: uncropped image, scene note, process/provenance panel, previous/next controls and shareable `#work/<id>` links.
-- Mobile and reduced motion: flat exhibition by default; a visitor can toggle spatial view. The full index is always present.
-- Keyboard: focus-visible controls, native dialog focus containment, Escape to close and arrow-key artwork navigation.
+## Explore
 
-## Content and review
+Desktop opens the spatial atlas. Drag to pan, scroll or use the zoom buttons to move closer, and select an image. Shift-drag a work to reposition it. Rearrange creates a different bounded arrangement; Reset view restores the initial layout and camera. These layout changes are visitor-local; no server edits or uploads occur.
 
-All 156 main works decode as 1080 × 1350 and are distinct by file-byte and decoded-pixel SHA-256. Visual inventory review was at contact-sheet scale, not a full-resolution anatomy or religious-iconography approval. 88 works have recovered caption-sheet notes; 68 earlier works use descriptive catalog titles. Folder labels are not verified creation timestamps.
+Phones and reduced-motion visitors open All works first. Spatial view remains an explicit option. If WebGL creation fails or its context is lost, the archive opens automatically with an explanation. Search, source-collection filters, empty results and image failures have recovery controls.
 
-Four supplemental Hanuman images remain excluded pending provenance verification. Profile experiments, detail variants, contact sheets and video-development frames are excluded. No finished Hanuman video is represented here.
+Keyboard: Tab reaches all controls and artwork links. On the spatial stage, arrows pan, +/− zoom and Home resets. Native dialogs contain focus; Escape closes the artwork; left/right selects previous/next work. Every artwork has a permanent `/work/<id>` URL. Its query preserves the browsing view, search, collection and thematic route. Browser Back restores those values and browsing scroll.
 
-The four exhibition paths are new curatorial arrangements, not original archival collection names.
+## Add future artwork
 
-## Attribution and reuse
+1. Keep original production PNGs outside the public repository, in the private archive.
+2. Confirm the image is project-generated and suitable to publish. Do not import reference screenshots, profile experiments, video-development frames or unverified supplemental paintings.
+3. Add a record to `artworks.json` with a unique, stable lowercase hyphenated ID. Do not change existing IDs. Preserve source titles and supplied legal text exactly. Use `sourceCaption: null` when no caption is recovered, and identify filename-derived titles as catalog labels. Do not infer creation or Instagram-posting dates.
+4. Add uncropped WebP derivatives to `public/art/`: one viewing image no larger than the original and one thumbnail. `ART_ARCHIVE=/absolute/private/archive npm run prepare:art` can rebuild them from the manifest's archive-relative provenance paths. No filters are applied.
+5. Update the release-count assertions in `scripts/check-manifest.mjs` after intentionally adding works and captions. Update `src/routes.ts` only if the work belongs in a curated passage.
+6. Run `npm run build`, inspect desktop/mobile and full-frame views, then publish the same pushed commit through Sites.
 
-Art by Design.for.art, made with AI image tools. Creative interpretations of mythology, shared with respect for Hindu traditions; not authoritative religious depictions. © 2026 @design.for.art. All rights in copyrightable contributions reserved, subject to applicable law. Ask before reposting, modification or commercial use. No open-source license is granted to the artworks by publishing this repository.
+## Attribution and content limits
 
-## Further experiments
+88 works have recovered captions, kept verbatim including historic handles and legal wording. 68 earlier works use descriptive catalog titles. The inventory does not establish which images have been posted to Instagram. Source folder labels are provenance, not verified creation dates.
 
-1. A scale ruler comparing human silhouettes beside selected compositions without altering the originals.
-2. An atmosphere atlas arranged by light temperature and haze density rather than character name.
-3. An opt-in listening study with cleared field recordings and restrained instrumentation.
+156 originals were checked for exact byte/pixel duplicates. Visual inventory review was at contact-sheet scale, not individual full-resolution anatomy or iconography approval. Four supplemental paintings remain excluded pending verification. Original production files and private inventories are not published. See `MANIFEST-NOTES.md` and `INVENTORY-NOTES.md`.
+
+© 2026 @design.for.art. All rights in copyrightable contributions are reserved, subject to applicable law. Please ask before reposting, modifying, or using this artwork commercially.
+
+Publishing the source does not grant an open license to the artworks. Visitor accounts, uploads, sales and generation tools are outside this release.

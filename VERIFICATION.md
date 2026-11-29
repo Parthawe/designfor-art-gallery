@@ -1,27 +1,25 @@
-# Verification — 28 November 2026
+# Release verification
 
-## Content
+## Automated checks
 
-156 main images, no exact byte/pixel duplicates; all 1080 × 1350. WebP derivatives preserve the complete composition. There are 312 full/thumbnail assets, about 29 MB total deployed site.
+- TypeScript passes with strict checking.
+- Manifest: 156 distinct stable IDs across four collections; 88 recovered source captions checked verbatim against the private inventory when present.
+- All 312 optimized assets decode, retain the source aspect ratio, and do not exceed source dimensions.
+- Five integration tests cover unique archive entries, empty-search recovery, direct artwork URLs with source attribution, reduced-motion entry and automatic archive fallback after actual WebGLRenderer creation fails in a DOM test environment.
+- Production build emits 156 static artwork entry points.
 
-Four supplemental images, profile tests, video frames and private inventories are excluded from the public catalog.
+## Browser checks against the local release
 
-## Local browser checks passed
+All 156 artwork links were opened through the interface. Each full image loaded at 1080 × 1350 with no failure. This verifies file loading and dimensions, not the anatomy or iconography depicted.
 
-- Search for Saraswati returns two works; Hanuman returns four.
-- Full-frame viewer opens; Escape closes it.
-- Depth controls update the work position.
-- 390 × 844 emulation: flat exhibition, two-column index, document width 390 with no page overflow.
-- Reduced-motion emulation: flat exhibition selected.
+Passed: title/scene search (two Saraswati works), collection filtering (20 Volume 02 works), empty search and clearing, random discovery, full-frame viewing, refresh of a direct work link, browser Back restoring search, and focus restoration.
 
-## Published entry point
+Spatial scene: five textured works rendered. Dragging visibly changed the viewpoint. Canvas selection opened Krishna. Keyboard panning/zoom, route selection, rearrangement and reset worked. No console errors occurred in the ordinary desktop flow.
 
-https://design-for-art-gallery.pawar-d-parth.chatgpt.site/
+A full-size image URL was intentionally blocked through browser network controls. The error panel appeared; unblocking and Try again loaded the image. The block and cache override were removed afterward.
 
-Sites deployment succeeded. Public anonymous HTTP request returned 200. Live desktop browser loaded the complete index and exhibition. Keyboard selection opened Ganpati; arrow navigation changed the artwork; Escape restored focus to its opener.
+Phone emulation at 390 × 844: archive opens first, two columns, document width 390 without horizontal overflow; the complete Saraswati image rendered at 358 × 447.5. Explicit spatial entry, The elements route, rearrange, reset and copy-link feedback passed. Reduced-motion emulation opened the archive with no canvas. Emulation overrides were cleared afterward.
 
-Final live phone emulation was interrupted by an expired browser connection, so it is not recorded as a completed live-mobile test. Earlier local phone checks used the same published source. A final screenshot could not be saved after that interruption.
+WebGL-unavailable recovery is verified by the integration test, not by disabling the physical GPU in the browser. The browser does not expose the needed page-initialization test hook.
 
-## Boundaries
-
-No custom domain or DNS record was changed. design.for.art did not resolve in the DNS check; ownership and registrar configuration were not verified. Main artwork review was at contact-sheet scale, not individual full-resolution iconography/anatomy approval. Some original prompts are unavailable, as noted in the catalog.
+Screenshots are in qa/. No custom-domain settings were changed. No claim is made that these images have already been posted on Instagram.
