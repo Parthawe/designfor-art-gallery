@@ -96,11 +96,13 @@ export class FocusGallery {
     this.stage.onpointercancel=()=>{this.pointer=null;this.suppressClick=false;};
     this.theme=options.initialTheme;
     this.setList(options.initialID);
+    this.revealTheme();
   }
   private current(){return this.list[this.index];}
   private find<T extends HTMLElement=HTMLElement>(selector:string){return this.root.querySelector<T>(selector)!;}
-  private setTheme(theme:number){this.theme=theme;this.savedOnly=false;this.options.onTheme(theme);this.setList();}
-  private setSaved(){this.savedOnly=true;this.setList();}
+  private revealTheme(){this.root.querySelector<HTMLElement>('[data-theme][aria-pressed="true"]')?.scrollIntoView?.({block:'nearest',inline:'nearest'});}
+  private setTheme(theme:number){this.theme=theme;this.savedOnly=false;this.options.onTheme(theme);this.setList();this.revealTheme();}
+  private setSaved(){this.savedOnly=true;this.setList();this.revealTheme();}
   private setList(id?:string){
     this.list=this.savedOnly?this.works.filter(work=>this.saved.has(work.id)):this.themes[this.theme]?this.themes[this.theme].ids.map(id=>this.works.find(work=>work.id===id)!).filter(Boolean):this.works;
     this.index=id?Math.max(0,this.list.findIndex(work=>work.id===id)):0;this.paint(false);
