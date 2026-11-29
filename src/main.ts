@@ -3,6 +3,7 @@ import manifest from '../artworks.json';
 import {routes} from './routes';
 import {SharedImageMotion} from './shared-image';
 import {ImagePager} from './image-pager';
+import {ImageZoom} from './image-zoom';
 import type {Artwork,ViewState,SpatialGallery} from './types';
 const works=manifest as Artwork[];
 const BASE=import.meta.env.BASE_URL;
@@ -31,6 +32,8 @@ function warmNeighbors(){
  for(const cache of [imageCache,previewCache])for(const id of cache.keys())if(!ids.has(id))cache.delete(id);
 }
 const pager=new ImagePager($('full-image'),()=>reduced.matches,d=>{const w=adjacent(d),cached=imageCache.get(w.id);return {src:cached?.complete&&cached.naturalWidth?cached.src:assetURL(w.thumbnail),alt:w.alt};},d=>{if(current)openWork(adjacent(d).id);});
+const zoom=new ImageZoom($('full-image'),()=>reduced.matches,()=>pager.cancel(),zoomed=>{const button=$('zoom-image');button.textContent=zoomed?'Fit image':'Zoom in';button.setAttribute('aria-pressed',String(zoomed));});
+$('zoom-image').onclick=()=>zoom.toggle();
 const defaultView=()=>'archive' as const;
 function readState():ViewState{const p=new URLSearchParams(location.search);return {view:p.get('view')==='archive'?'archive':p.get('view')==='space'?'space':defaultView(),route:Math.max(0,Math.min(3,Number(p.get('route'))||0)),query:p.get('q')||'',collection:p.get('collection')||'',layout:Math.max(0,Math.floor(Number(p.get('layout'))||0))};}
 let state=readState();
@@ -46,7 +49,7 @@ async function renderSpace(){const token=++spatialToken;spatial?.dispose();spati
 function fallback(message:string){announce(message);state.view='archive';history.replaceState(history.state,'',browseURL());render();}
 function render(){syncSidebar();const isWork=relativePath().startsWith('work/');const id=isWork?decodeURIComponent(relativePath().split('/')[1]||''):null;$('exhibition').hidden=state.view!=='space';$('archive').hidden=state.view!=='archive';$('show-space').setAttribute('aria-current',state.view==='space'?'page':'false');$('show-archive').setAttribute('aria-current',state.view==='archive'?'page':'false');renderArchive();if(state.view==='space'){if(mountedView!=='space'||shownRoute!==state.route){shownRoute=state.route;void renderSpace();}}else if(mountedView==='space'){spatialToken++;spatial?.dispose();spatial=null;shownRoute=-1;}mountedView=state.view;if(id){const w=byId.get(id);if(w)showWork(w);else{closeDialog();announce('This artwork link was not found. Browse the complete archive.');state.view='archive';history.replaceState(history.state,'',browseURL());render();}}else closeDialog();}
 function openWork(id:string,source?:HTMLImageElement){viewTransition?.skipTransition();const w=byId.get(id);if(!w)return;if(!artwork.open){opener=source?.closest('a')||document.activeElement as HTMLElement;originImage=source||null;originId=id;}rememberScroll();const galleryDepth=artwork.open?(history.state?.galleryDepth?history.state.galleryDepth+1:0):1;history.pushState({scroll:0,galleryDepth},'',workURL(id));showWork(w,source);}
-function showWork(w:Artwork,source?:HTMLImageElement){const opening=!artwork.open;const sourceRect=opening&&source?source.getBoundingClientRect():null;const sourceSrc=source?.naturalWidth?(source.currentSrc||source.src):undefined;const sourceRadius=source?getComputedStyle(source.parentElement||source).borderRadius:'0px';const changing=current?.id!==w.id;current=w;document.title=`${label(w)} · Design.for.art`;$('work-title').textContent=label(w);$('work-collection').textContent=w.collection;$('work-description').textContent=w.description||'An image study from the mythology archive.';$('catalog-label').hidden=w.titleSource!=='filename';$('source-caption').textContent=w.sourceCaption||'';$('source-caption').hidden=!w.sourceCaption;$('no-caption').hidden=!!w.sourceCaption;$('work-process').textContent=w.processNotes;$('work-source').textContent=`Archive: ${w.provenance}`;$('work-number').textContent=`${String(works.indexOf(w)+1).padStart(3,'0')} / ${works.length}`;$<HTMLAnchorElement>('back-gallery').href=browseURL();$('copy-status').textContent='';if(opening){if(sourceSrc){const preview=new Image();preview.id='work-image';preview.src=sourceSrc;preview.alt=w.alt;$('work-image').replaceWith(preview);}else $('work-image').hidden=true;artwork.showModal();document.body.style.overflow='hidden';}loadFullImage(w,opening&&!!sourceRect);warmNeighbors();if(changing){const layout=document.querySelector<HTMLElement>('.viewer-layout');if(layout)layout.scrollTop=0;const inspector=document.querySelector<HTMLElement>('.viewer-layout aside');if(inspector)inspector.scrollTop=0;}if(sourceRect&&sourceSrc)sharedImage.open(sourceRect,sourceSrc,w.width,w.height,sourceRadius);$('close-work').focus();}
+function showWork(w:Artwork,source?:HTMLImageElement){const opening=!artwork.open;const sourceRect=opening&&source?source.getBoundingClientRect():null;const sourceSrc=source?.naturalWidth?(source.currentSrc||source.src):undefined;const sourceRadius=source?getComputedStyle(source.parentElement||source).borderRadius:'0px';const changing=current?.id!==w.id;if(changing)zoom.reset();current=w;document.title=`${label(w)} · Design.for.art`;$('work-title').textContent=label(w);$('work-collection').textContent=w.collection;$('work-description').textContent=w.description||'An image study from the mythology archive.';$('catalog-label').hidden=w.titleSource!=='filename';$('source-caption').textContent=w.sourceCaption||'';$('source-caption').hidden=!w.sourceCaption;$('no-caption').hidden=!!w.sourceCaption;$('work-process').textContent=w.processNotes;$('work-source').textContent=`Archive: ${w.provenance}`;$('work-number').textContent=`${String(works.indexOf(w)+1).padStart(3,'0')} / ${works.length}`;$<HTMLAnchorElement>('back-gallery').href=browseURL();$('copy-status').textContent='';if(opening){if(sourceSrc){const preview=new Image();preview.id='work-image';preview.src=sourceSrc;preview.alt=w.alt;$('work-image').replaceWith(preview);}else $('work-image').hidden=true;artwork.showModal();document.body.style.overflow='hidden';}loadFullImage(w,opening&&!!sourceRect);warmNeighbors();if(changing){const layout=document.querySelector<HTMLElement>('.viewer-layout');if(layout)layout.scrollTop=0;const inspector=document.querySelector<HTMLElement>('.viewer-layout aside');if(inspector)inspector.scrollTop=0;}if(sourceRect&&sourceSrc)sharedImage.open(sourceRect,sourceSrc,w.width,w.height,sourceRadius);$('close-work').focus();}
 function loadFullImage(w:Artwork,sharedOpening=false){
  const request=++imageRequest;
  let img=$<HTMLImageElement>('work-image');
@@ -54,12 +57,12 @@ function loadFullImage(w:Artwork,sharedOpening=false){
  $('image-loading').hidden=false;$('image-error').hidden=true;
  $<HTMLAnchorElement>('image-direct').href=assetURL(w.image);
  // Paint a correct, cached preview immediately underneath a moving page.
- if(!sharedOpening){const preview=new Image();preview.id='work-image';preview.alt=w.alt;const cached=imageCache.get(w.id);preview.src=cached?.complete&&cached.naturalWidth?cached.src:assetURL(w.thumbnail);img.replaceWith(preview);img=preview;}
+ if(!sharedOpening){const preview=new Image();preview.id='work-image';preview.alt=w.alt;const cached=imageCache.get(w.id);preview.src=cached?.complete&&cached.naturalWidth?cached.src:assetURL(w.thumbnail);img.replaceWith(preview);img=preview;zoom.refresh();}
  const incoming=new Image();incoming.decoding='async';incoming.src=assetURL(w.image);
  void incoming.decode().then(()=>{
   if(request!==imageRequest)return;
   incoming.id='work-image';incoming.alt=w.alt;incoming.hidden=false;
-  img.replaceWith(incoming);$('image-loading').hidden=true;
+  img.replaceWith(incoming);zoom.refresh();$('image-loading').hidden=true;
  }).catch(()=>{if(request!==imageRequest)return;$('image-loading').hidden=true;$('image-error').hidden=false;img.hidden=true;});
 }
 
@@ -75,12 +78,12 @@ function closeDialog(){
    const focusTarget=thumbnail?.closest('a')||opener;
    focusTarget?.focus({preventScroll:true});
   };
-  sharedImage.close(image,thumbnail,reveal,pagingFrame);
+  sharedImage.close(image,thumbnail,reveal,pagingFrame);zoom.reset();
  }
  current=null;document.title='Design.for.art · Artwork Library';
 }
 function closeWork(){if(history.state?.galleryDepth)history.go(-history.state.galleryDepth);else{history.replaceState({scroll:0},'',browseURL());render();}}
-function nextWork(delta:number){if(!current)return;sharedImage.cancel();pager.go(delta);}
+function nextWork(delta:number){if(!current)return;sharedImage.cancel();zoom.reset();pager.go(delta);}
 function surprise(){const candidates=works.filter(w=>w.id!==current?.id);openWork(candidates[Math.floor(Math.random()*candidates.length)].id);}
 $('show-space').onclick=()=>goBrowse('space');$('show-archive').onclick=()=>goBrowse('archive');document.querySelector<HTMLAnchorElement>('.brand')!.onclick=e=>{e.preventDefault();goBrowse(defaultView());};document.querySelector<HTMLAnchorElement>('.skip')!.onclick=e=>{e.preventDefault();goBrowse('archive');$('search').focus();};
 routes.forEach((r,i)=>{const b=document.createElement('button');const n=document.createElement('span');n.textContent=`0${i+1}`;b.append(n,document.createTextNode(r.name));b.onclick=()=>{state.route=i;state.layout=0;history.replaceState(history.state,'',browseURL());shownRoute=-1;render();};$('routes').append(b);});
@@ -92,7 +95,7 @@ $('search').oninput=filters;$('collection').onchange=filters;$('clear-filters').
 $('close-work').onclick=closeWork;$('back-gallery').onclick=e=>{e.preventDefault();closeWork();};artwork.addEventListener('cancel',e=>{e.preventDefault();closeWork();});$('work-prev').onclick=()=>nextWork(-1);$('work-next').onclick=()=>nextWork(1);artwork.addEventListener('keydown',e=>{if(e.target instanceof HTMLElement&&(e.target.matches('input,textarea,select')||e.target.isContentEditable))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();nextWork(e.key==='ArrowRight'?1:-1);}});$('retry-image').onclick=()=>{if(current)loadFullImage(current);};$('copy-link').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy-status').textContent='Artwork link copied.';}catch{$('copy-status').textContent='Copy the address from your browser to share this work.';}};
 $('about-open').onclick=()=>{closeSidebar();$<HTMLDialogElement>('about').showModal();};$('about-close').onclick=()=>{$<HTMLDialogElement>('about').close();};
 window.addEventListener('popstate',()=>{pager.cancel();state=readState();scrollTo(0,history.state?.scroll||0);render();});
-reduced.addEventListener('change',()=>{if(reduced.matches){sharedImage.cancel();pager.cancel();}if(reduced.matches&&state.view==='space')fallback('Reduced motion is enabled. The archive is ready to browse.');});
+reduced.addEventListener('change',()=>{if(reduced.matches){sharedImage.cancel();pager.cancel();zoom.reset();}if(reduced.matches&&state.view==='space')fallback('Reduced motion is enabled. The archive is ready to browse.');});
 
 function closeSidebar(){document.body.classList.remove('sidebar-open');$('sidebar-toggle').setAttribute('aria-expanded','false');$('sidebar-dismiss').hidden=true;$('sidebar').inert=matchMedia('(max-width:700px)').matches;}
 function syncSidebar(){document.querySelectorAll<HTMLButtonElement>('[data-collection]').forEach(b=>b.setAttribute('aria-current',state.view==='archive'&&b.dataset.collection===state.collection?'page':'false'));document.querySelectorAll<HTMLButtonElement>('[data-route]').forEach(b=>b.setAttribute('aria-current',state.view==='space'&&Number(b.dataset.route)===state.route?'page':'false'));$('toolbar-title').textContent=state.view==='space'?routes[state.route].name:state.collection||'All Artwork';}
@@ -100,7 +103,7 @@ $('sidebar-toggle').onclick=()=>{const open=!document.body.classList.contains('s
 $('sidebar-dismiss').onclick=closeSidebar;
 document.querySelectorAll<HTMLButtonElement>('[data-collection]').forEach(b=>b.onclick=()=>{state.collection=b.dataset.collection||'';state.query='';goBrowse('archive');closeSidebar();});
 document.querySelectorAll<HTMLButtonElement>('[data-route]').forEach(b=>b.onclick=()=>{state.route=Number(b.dataset.route);state.layout=0;shownRoute=-1;goBrowse('space');closeSidebar();});
-window.addEventListener('resize',()=>{pager.cancel();sharedImage.cancel();if(!matchMedia('(max-width:700px)').matches){$('sidebar').inert=false;document.body.classList.remove('sidebar-open');$('sidebar-dismiss').hidden=true;}else if(!document.body.classList.contains('sidebar-open'))$('sidebar').inert=true;});
+window.addEventListener('resize',()=>{pager.cancel();sharedImage.cancel();zoom.reset();if(!matchMedia('(max-width:700px)').matches){$('sidebar').inert=false;document.body.classList.remove('sidebar-open');$('sidebar-dismiss').hidden=true;}else if(!document.body.classList.contains('sidebar-open'))$('sidebar').inert=true;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('sidebar-open')){closeSidebar();$('sidebar-toggle').focus();}});
 closeSidebar();
 

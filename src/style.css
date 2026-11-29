@@ -28,3 +28,10 @@ html{scrollbar-gutter:stable}
 .image-paging #work-image{visibility:hidden}
 .image-paging #image-loading{visibility:hidden}
 @media(max-width:700px){.image-page{padding:18px}}
+/* Image gestures are local to this surface; browser page zoom remains available elsewhere. */
+.full-image{touch-action:none}
+#work-image{transform-origin:center center}
+.image-zoomed #work-image{will-change:transform;cursor:grab}
+.image-zoomed:active #work-image{cursor:grabbing}
+.zoom-control{position:absolute;bottom:14px;right:14px;z-index:4;min-height:44px;padding:10px 14px;border:1px solid #d6d6d9;border-radius:7px;background:#fafafa;color:var(--blue);font-size:13px}
+.zoom-control:hover{background:#fff}
