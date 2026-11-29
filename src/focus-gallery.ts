@@ -71,7 +71,7 @@ export class FocusGallery {
     find('.focus-retry').onclick=()=>{
       const card=this.cards.querySelector<HTMLElement>('[data-position="0"]');
       const image=card?.querySelector('img');if(!image)return;
-      card?.classList.remove('failed');find('.focus-retry').hidden=true;image.src=this.options.asset(this.current()!.image);
+      card?.classList.remove('failed');card?.setAttribute('aria-busy','true');find('.focus-retry').hidden=true;image.src=this.options.asset(this.current()!.image);
     };
     this.stage.onkeydown=e=>{
       if(!['ArrowLeft','ArrowRight','Home','End','Enter'].includes(e.key))return;
@@ -111,14 +111,18 @@ export class FocusGallery {
   }
   private cancelAnimations(){this.animations.forEach(animation=>animation.cancel());this.animations=[];}
   private paint(animate=true){
-    const old=new Map(Array.from(this.cards.children).map(card=>[(card as HTMLElement).dataset.workId,{card:card as HTMLElement,transform:getComputedStyle(card).transform,opacity:getComputedStyle(card).opacity}]));
+    const moving=animate&&!this.options.reduced();
+    const focused=document.activeElement as HTMLElement|null;
+    const cardHadFocus=!!focused&&this.cards.contains(focused);
+    const stripHadFocus=!!focused&&this.strip.contains(focused);
+    const old=new Map(Array.from(this.cards.children).map(card=>{const style=moving?getComputedStyle(card):null;return [(card as HTMLElement).dataset.workId,{card:card as HTMLElement,transform:style?.transform||'',opacity:style?.opacity||''}] as const;}));
     this.cancelAnimations();
     const work=this.current(),empty=!work;
     this.find('.focus-empty').hidden=!empty;this.find('.focus-info').hidden=empty;
     this.find('.focus-retry').hidden=true;
     this.root.querySelectorAll<HTMLButtonElement>('[data-theme]').forEach((button,i)=>button.setAttribute('aria-pressed',String(this.savedOnly?i===this.themes.length+1:i-1===this.theme)));
     this.root.querySelectorAll<HTMLButtonElement>('.focus-prev,.focus-next').forEach(button=>button.hidden=empty);
-    if(!work){this.cards.replaceChildren();this.strip.replaceChildren();this.stage.dataset.progress='';this.find('.focus-count').textContent='0 saved artworks';return;}
+    if(!work){this.cards.replaceChildren();this.strip.replaceChildren();this.stage.dataset.progress='';this.find('.focus-count').textContent='0 saved artworks';if(focused&&(cardHadFocus||this.find('.focus-info').contains(focused)||stripHadFocus))this.find('.focus-empty button').focus({preventScroll:true});return;}
     const cards:HTMLElement[]=[];
     for(const delta of [-1,1,0]){
       const item=this.list[this.index+delta];if(!item)continue;
@@ -141,8 +145,9 @@ export class FocusGallery {
     }
     this.cards.replaceChildren(...cards);
     const active=this.cards.querySelector<HTMLElement>('[data-position="0"]');
+    if(cardHadFocus)active?.focus({preventScroll:true});
     this.find('.focus-retry').hidden=!active?.classList.contains('failed');
-    if(animate&&!this.options.reduced())for(const card of cards){
+    if(moving)for(const card of cards){
       const previous=old.get(card.dataset.workId);if(previous&&typeof card.animate==='function'){
         const end=getComputedStyle(card);
         this.animations.push(card.animate([{transform:previous.transform,opacity:previous.opacity},{transform:end.transform,opacity:end.opacity}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'}));
@@ -161,13 +166,17 @@ export class FocusGallery {
   private paintStrip(){
     const start=Math.max(0,Math.min(this.index-3,this.list.length-7));
     const focused=(document.activeElement as HTMLElement)?.dataset.select;
+    const existing=new Map(Array.from(this.strip.querySelectorAll<HTMLButtonElement>('[data-select]')).map(button=>[button.dataset.select,button]));
     const buttons=this.list.slice(start,start+7).map(work=>{
-      const button=document.createElement('button');button.type='button';button.dataset.select=work.id;
+      let button=existing.get(work.id);
+      if(!button){button=document.createElement('button');button.type='button';button.dataset.select=work.id;
+        const image=new Image();image.src=this.options.asset(work.thumbnail);image.alt='';image.width=40;image.height=50;image.loading='lazy';
+        button.append(image);button.onclick=()=>this.select(work.id);
+      }
       button.setAttribute('aria-label',`Select ${displayTitle(work)}`);button.setAttribute('aria-current',work.id===this.current()?.id?'true':'false');
-      const image=new Image();image.src=this.options.asset(work.thumbnail);image.alt='';image.width=40;image.height=50;image.loading='lazy';
-      button.append(image);button.onclick=()=>this.select(work.id);return button;
+      return button;
     });
-    this.strip.replaceChildren(...buttons);if(focused)buttons.find(button=>button.dataset.select===focused)?.focus({preventScroll:true});
+    this.strip.replaceChildren(...buttons);if(focused)(buttons.find(button=>button.dataset.select===focused)||buttons.find(button=>button.dataset.select===this.current()?.id))?.focus({preventScroll:true});
   }
   private selectIndex(index:number,animate=true){if(!this.list.length)return;const next=Math.max(0,Math.min(this.list.length-1,index));if(next===this.index)return;this.index=next;this.paint(animate);}
   move(delta:number){this.selectIndex(this.index+delta);}

@@ -9,6 +9,7 @@ The gallery is live on GitHub Pages with 160 artworks and 92 source captions. Th
 - [x] Fix Saved-view restoration after refresh, including an empty Saved list. Add regression coverage.
 - [x] Fix successful image retries remaining hidden; clear loading announcements after success or failure.
 - [x] Share canonical artwork links without personal search, collection or saved-view parameters.
+- [x] Keep keyboard focus on the selected artwork during paging, recover focus when a thumbnail leaves the strip or the final saved work is removed, and reuse neighboring thumbnail elements.
 - [x] Recheck the current layout at 1440 × 900 and 390 × 844, saved-view refresh, viewer keyboard paging and return focus, collection filtering and empty-search recovery in the browser. See VERIFICATION.md for limits.
 - [ ] Test iPhone Safari and Android Chrome. Check horizontal gallery and viewer swipes, pinch, double-tap, panning, cancelled gestures and returning to the same artwork. Record the devices and any reproducible failures. Automated gesture tests do not establish physical-device behavior.
 - [ ] Check orientation changes and browser navigation. Confirm the selected artwork, theme, saved view, scroll and focus behave correctly after rotation, Back, refresh, and closing the viewer.
@@ -18,7 +19,7 @@ The gallery is live on GitHub Pages with 160 artworks and 92 source captions. Th
 
 ## Maintain the artwork archive
 
-- [ ] Review the original 156 works individually at full size. Their initial review was at contact-sheet scale. Record anatomy, iconography and image defects; repair or exclude work that fails. The latest four additions already have individual reviews.
+- [ ] Finish individual full-size review of the original archive: eight of 156 checked, 148 pending. See ARTWORK-REVIEW.md for decisions and limitations. Two inaccurate alt descriptions were corrected. The latest four additions already have individual production reviews.
 - [ ] Recover original captions for the remaining 68 works where source records exist. The local archive search on November 29 found no additional source caption records for these works; connected Drive has not been rechecked. Preserve supplied text exactly; retain descriptive catalog labels where originals cannot be recovered.
 - [ ] Import each future approved batch deliberately. Use the reviewed-batch importer, update release counts, check captions and derivatives, run validation, review the result and deploy within the approved scope. The importer is implemented; automatic website publication is not enabled.
 

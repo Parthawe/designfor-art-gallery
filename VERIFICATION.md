@@ -55,3 +55,13 @@ Saved mode now survives refresh through `saved=1` in browsing URLs. An empty Sav
 Browser checks against the built release at 1440 × 900 and 390 × 844 passed: Saved refresh restored the saved sequence and selected work; changing to All works cleared Saved mode; arrow-key viewer paging advanced from Krishna to Vithoba; closing returned focus to Vithoba's gallery thumbnail. Volume 02 filtering produced 20 works, and an unmatched search offered Clear filters. The desktop and phone screenshots show complete portrait images with controls outside the artwork. No console errors were captured during this flow. The temporary Krishna save was removed afterward without clearing existing saved works.
 
 These browser checks do not verify physical touch, iPhone Safari, Android Chrome, screen-reader speech, slow-device performance or messaging-app previews. The original 156 artworks still need individual full-size content reviews. No additional original caption records were found in the local archive; 68 remain unrecovered. No creation dates or captions were invented.
+
+## Keyboard continuity and first individual reviews · 29 November 2026
+
+All 77 tests pass. Added coverage checks focus after keyboard paging, focus when an old thumbnail leaves the strip, recovery after removing the final saved work, retry loading announcements, thumbnail reuse and bounded image elements across 100 selections.
+
+The browser reproduced focus dropping to the body after an arrow-key change on the artwork button. After the correction, both the development and built versions keep focus on the newly selected artwork button. Thirty rapid keyboard advances retained three large artwork elements and seven strip thumbnails. This establishes bounded mounted elements, not a long-term memory or frame-rate result. Thumbnail images are reused across adjacent selections; reduced-motion updates skip animation-related computed-style reads.
+
+A throttled loading measurement was attempted with 150 ms latency, 200,000 bytes/second download and fourfold CPU throttling. The session expired before timing results returned, so no loading-speed claim follows from that attempt. Network/cache/CPU overrides were restored afterward. Physical-device performance, native touch and screen-reader speech remain unverified.
+
+Eight original works were opened individually at 1080 × 1350. Decisions and visible limits are recorded in ARTWORK-REVIEW.md; 148 original works remain pending. Agastya's seated pose and Agni's wet stone setting now have corrected alt descriptions. Source captions, legal wording and image bytes are unchanged.
