@@ -14,3 +14,8 @@
 @keyframes library-out{to{opacity:0}}
 @keyframes library-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}.sidebar-item,.standard-button,.view-switcher button,.scene-tools>button{transition:none}}
+
+html{scrollbar-gutter:stable}
+.shared-image-flight{position:fixed;z-index:2147483647;display:block;max-width:none;max-height:none;object-fit:contain;transform-origin:0 0;pointer-events:none;will-change:transform;contain:layout style;backface-visibility:hidden}
+.shared-image-active #work-image{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.shared-image-flight{display:none}}

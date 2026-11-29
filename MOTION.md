@@ -7,3 +7,9 @@ Continuity: retain unchanged thumbnail elements across navigation. Artwork openi
 Feedback: short control feedback and a decelerating mobile drawer. No grid stagger, perpetual parallax or decorative loops.
 
 Budget: five active textures; textures uploaded during loading; device pixel ratio capped at 1.5 for the canvas. Rendering stops when settled or the document is hidden. Reduced-motion visitors get immediate updates.
+
+## Thumbnail / full-frame transition
+
+Selecting a thumbnail carries the same image from its measured bounds into the full-frame viewer over 360 ms. Closing reverses the geometry into that artwork’s thumbnail over 280 ms and restores focus without changing the library scroll position. It uses a composited image overlay rather than fading the whole viewer. The decoded full-resolution image replaces the thumbnail preview underneath the transition.
+
+Escape, Done, Back to Library and browser Back use the same return path. A close during opening starts from the current animated bounds. Resize or a reduced-motion preference change cancels the overlay cleanly. Links opened directly have no clicked-thumbnail origin and use immediate viewer entry.
