@@ -1,12 +1,12 @@
-# Design.for.art — spatial atlas
+# Design.for.art — Artwork Library
 
-A public exhibition of 156 mythological image studies across four archival collections. Built with Vite, TypeScript and Three.js.
+An Apple Photos–style public library of 156 mythological artworks across four collections. Built with Vite, TypeScript and an optional Three.js spatial view.
 
-Live: https://design-for-art-gallery.pawar-d-parth.chatgpt.site/
+Live: https://parthawe.github.io/designfor-art-gallery/
 
 ## Develop and build
 
-Requires Node 20.19+ or 22.12+.
+Use Node 20.19, 22.12+ or 24+.
 
 ```sh
 npm ci
@@ -27,11 +27,11 @@ npm run preview
 - `src/routes.ts`: the four curatorial routes. These are separate from the four source collections.
 - `scripts/`: manifest checks, asset preparation and static route generation.
 
-The earlier CSS 3D prototype remains in Git history. Its public repository is separate. This release uses the requested `Parthawe/designfor-art-gallery` repository and the existing Sites project. No custom-domain configuration is changed.
+The earlier CSS 3D prototype remains in Git history. Its public repository is separate. This release uses the requested `Parthawe/designfor-art-gallery` repository with GitHub Pages hosting. The earlier Sites deployment remains unchanged; no custom-domain configuration is changed.
 
 ## Explore
 
-Desktop opens the spatial atlas. Drag to pan, scroll or use the zoom buttons to move closer, and select an image. Shift-drag a work to reposition it. Rearrange creates a different bounded arrangement; Reset view restores the initial layout and camera. These layout changes are visitor-local; no server edits or uploads occur.
+The library grid opens first on every screen. Collections and thematic exhibitions are available from the sidebar; phones use a collection drawer. The optional spatial view remains one click away. Drag to pan, scroll or use the zoom buttons to move closer, and select an image. Shift-drag a work to reposition it. Rearrange creates a different bounded arrangement; Reset view restores the initial layout and camera. These layout changes are visitor-local; no server edits or uploads occur.
 
 Phones and reduced-motion visitors open All works first. Spatial view remains an explicit option. If WebGL creation fails or its context is lost, the archive opens automatically with an explanation. Search, source-collection filters, empty results and image failures have recovery controls.
 
@@ -44,7 +44,7 @@ Keyboard: Tab reaches all controls and artwork links. On the spatial stage, arro
 3. Add a record to `artworks.json` with a unique, stable lowercase hyphenated ID. Do not change existing IDs. Preserve source titles and supplied legal text exactly. Use `sourceCaption: null` when no caption is recovered, and identify filename-derived titles as catalog labels. Do not infer creation or Instagram-posting dates.
 4. Add uncropped WebP derivatives to `public/art/`: one viewing image no larger than the original and one thumbnail. `ART_ARCHIVE=/absolute/private/archive npm run prepare:art` can rebuild them from the manifest's archive-relative provenance paths. No filters are applied.
 5. Update the release-count assertions in `scripts/check-manifest.mjs` after intentionally adding works and captions. Update `src/routes.ts` only if the work belongs in a curated passage.
-6. Run `npm run build`, inspect desktop/mobile and full-frame views, then publish the same pushed commit through Sites.
+6. Run `npm run build`, inspect desktop/mobile and full-frame views, then merge to main. GitHub Actions runs the tests and build, uploads dist, and deploys GitHub Pages.
 
 ## Attribution and content limits
 
@@ -55,3 +55,16 @@ Keyboard: Tab reaches all controls and artwork links. On the spatial stage, arro
 © 2026 @design.for.art. All rights in copyrightable contributions are reserved, subject to applicable law. Please ask before reposting, modifying, or using this artwork commercially.
 
 Publishing the source does not grant an open license to the artworks. Visitor accounts, uploads, sales and generation tools are outside this release.
+
+## GitHub Pages deployment
+
+Pages uses GitHub Actions as its publishing source. The workflow builds with `GITHUB_PAGES=true`, which sets the base URL to `/designfor-art-gallery/`. Asset URLs, library navigation and permanent artwork paths use that base. Static artwork entry points preserve refresh behavior. The repository is public.
+
+To preview the hosted path locally:
+
+```sh
+GITHUB_PAGES=true npm run build
+GITHUB_PAGES=true npm run preview
+```
+
+Open the project URL printed by Vite. The default local dev build still works at `/`.

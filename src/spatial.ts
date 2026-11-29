@@ -3,13 +3,13 @@ import type {Artwork,SpatialGallery} from './types';
 interface Options {onSelect:(id:string)=>void;onReady:(failed:number)=>void;onFailure:()=>void;reducedMotion:boolean;seed:number;}
 export async function createSpatialGallery(mount:HTMLElement,works:Artwork[],options:Options):Promise<SpatialGallery>{
  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;renderer.setClearColor(0x171a19,0);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;renderer.setClearColor(0xeceef0,0);
  mount.replaceChildren(renderer.domElement);renderer.domElement.setAttribute('aria-hidden','true');
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(39,1,.1,70),ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
  const images:THREE.Mesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>[]=[],wires:THREE.Line[]=[],textures:THREE.Texture[]=[];
  let disposed=false,frame=0,failed=0,settled=0;
  const view={x:0,y:.25,z:13.2},target={...view};
- const geo=new THREE.PlaneGeometry(4.16,5.2);const wireMaterial=new THREE.LineBasicMaterial({color:0x56564b,transparent:true,opacity:.35});
+ const geo=new THREE.PlaneGeometry(4.16,5.2);const wireMaterial=new THREE.LineBasicMaterial({color:0x8e8e93,transparent:true,opacity:0});
  const bases=[new THREE.Vector3(0,.35,1),new THREE.Vector3(-4.7,.55,-1.8),new THREE.Vector3(4.8,.1,-2.6),new THREE.Vector3(-8.5,-.05,-6),new THREE.Vector3(8.4,.75,-6.5)];
  function request(){if(!disposed&&!frame)frame=requestAnimationFrame(draw);}
  function draw(){frame=0;if(disposed)return;const ease=options.reducedMotion?1:.16;view.x+=(target.x-view.x)*ease;view.y+=(target.y-view.y)*ease;view.z+=(target.z-view.z)*ease;camera.position.set(view.x,view.y,view.z);camera.lookAt(view.x*.24,view.y*.2,-1.2);renderer.render(scene,camera);if(Math.abs(view.x-target.x)+Math.abs(view.y-target.y)+Math.abs(view.z-target.z)>.003)request();}

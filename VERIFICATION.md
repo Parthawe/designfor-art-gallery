@@ -23,3 +23,9 @@ Phone emulation at 390 × 844: archive opens first, two columns, document width 
 WebGL-unavailable recovery is verified by the integration test, not by disabling the physical GPU in the browser. The browser does not expose the needed page-initialization test hook.
 
 Screenshots are in qa/. No custom-domain settings were changed. No claim is made that these images have already been posted on Instagram.
+
+## Apple Photos library / GitHub Pages revision
+
+The user confirmed the Apple Photos–style library. The redesign uses system typography, a collection sidebar, a compact toolbar and a full-frame viewer. A separate review checked desktop, phone and viewer screenshots. Its contrast, metadata hierarchy and viewer-scroll findings were corrected before publication. Caption text and image assets are unchanged.
+
+GitHub Pages project paths are tested by an additional integration test. The build uses the `/designfor-art-gallery/` base for assets and artwork routes. All original image dimensions and caption checks remain enforced.
