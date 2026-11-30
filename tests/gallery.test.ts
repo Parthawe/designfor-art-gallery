@@ -28,3 +28,29 @@ describe('Browsing state and public sharing',()=>{
 describe('Empty saved-state recovery',()=>{
  it('keeps an empty Saved view in its URL and restores it on reload',async()=>{localStorage.clear();history.replaceState(null,'','/?view=space&theme=all');await load();document.querySelector<HTMLButtonElement>('[data-theme="4"]')!.click();expect(new URLSearchParams(location.search).get('saved')).toBe('1');expect(document.querySelector<HTMLElement>('.focus-empty')!.hidden).toBe(false);});
 });
+
+describe('Archive thematic discovery',()=>{
+ it('restores a theme and intersects it with collection and search',async()=>{
+  history.replaceState(null,'','/?view=archive&exhibition=2');await load();
+  expect(document.querySelector('#archive-title')!.textContent).toBe('The offering');
+  expect(document.querySelectorAll('#grid a')).toHaveLength(5);
+  expect(document.querySelector('[data-archive-theme="2"]')!.getAttribute('aria-pressed')).toBe('true');
+  const input=document.querySelector<HTMLInputElement>('#search')!;input.value='Sudama';input.dispatchEvent(new Event('input'));
+  expect(document.querySelectorAll('#grid a')).toHaveLength(1);
+  expect(location.search).toContain('exhibition=2');
+  document.querySelector<HTMLButtonElement>('#archive-surprise')!.click();
+  expect(location.pathname).toContain('sudama-a-handful-of-rice');
+ });
+ it('keeps sidebar themes inside the archive and clears every filter on reset',async()=>{
+  await load();document.querySelector<HTMLButtonElement>('[data-route="3"]')!.click();
+  expect(document.querySelector<HTMLElement>('#archive')!.hidden).toBe(false);
+  expect(document.querySelector('#archive-title')!.textContent).toBe('The elements');
+  expect(document.querySelectorAll('#grid a')).toHaveLength(5);
+  const input=document.querySelector<HTMLInputElement>('#search')!;input.value='unmatched-xyz';input.dispatchEvent(new Event('input'));
+  expect(document.querySelector<HTMLButtonElement>('#archive-surprise')!.disabled).toBe(true);
+  document.querySelector<HTMLButtonElement>('#reset-archive')!.click();
+  expect(document.querySelectorAll('#grid a')).toHaveLength(160);
+  expect(new URLSearchParams(location.search).has('exhibition')).toBe(false);
+  expect(document.querySelector<HTMLButtonElement>('#archive-surprise')!.disabled).toBe(false);
+ });
+});

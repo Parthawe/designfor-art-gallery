@@ -21,3 +21,7 @@ System font stack: -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif. Gall
 Selection moves existing image planes through depth over 360ms. Captions and selected-thumbnail state change together. The gallery uses CSS perspective rather than a WebGL canvas. Only the selected image and up to two neighbors are mounted. Reduced motion hides neighboring planes and skips transitions; initial entry uses the index. Resize and motion-preference changes settle animations without losing position. Image failures, unavailable storage, and an empty saved collection have explicit recovery.
 
 The full viewer preserves the existing image transition, horizontal paging, bounded zoom, source captions, and supplied legal text. Source imagery and attribution remain product facts, not styling material.
+
+## Archive refinement, November 30
+
+The library uses three generous columns on desktop and two on phones, with complete uncropped compositions. The header keeps the brand, explicit view names and search. The page title appears once. Four thematic routes are also usable as in-place archive filters; they intersect with collection and title/scene search and persist in `exhibition` URLs. The collection name is omitted beneath each work when it is already selected. Random discovery uses the currently filtered set. Empty results retain all filter controls and provide a complete reset.
