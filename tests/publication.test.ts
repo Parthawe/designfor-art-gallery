@@ -13,6 +13,21 @@ const html = '<!doctype html><html><head><title>Gallery</title><meta name="descr
 function documentFor(source:string) {const window = new Window(); window.document.write(source); return window.document;}
 
 describe('Public artwork sharing', () => {
+  it('publishes refreshable chapter links with a chapter-specific cover and caption description', async()=>{
+    const directory=await fs.mkdtemp(path.join(os.tmpdir(),'chapter-publication-'));directories.push(directory);
+    await fs.mkdir(path.join(directory,'art'));await fs.writeFile(path.join(directory,'index.html'),html);
+    await sharp({create:{width:128,height:160,channels:3,background:'#887766'}}).webp().toFile(path.join(directory,'art','cover.webp'));
+    const work={id:'original',title:'Original',image:'art/cover.webp',alt:'Original artwork',description:'An original work.'};
+    const story={id:'shelter',title:'Kṛṣṇa · The Shelter',description:'The valley finds shelter.',frames:[{image:'art/cover.webp',alt:'The rain reaches the valley.'}]};
+    await buildRoutes({directory,works:[work],stories:[story],siteURL:'https://example.com/gallery/'});
+    const page=documentFor(await fs.readFile(path.join(directory,'story','shelter','index.html'),'utf8'));
+    expect(page.title).toBe('Kṛṣṇa · The Shelter · Design.for.art');
+    expect(page.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe('https://example.com/gallery/story/shelter/');
+    expect(page.querySelector('meta[property="og:image"]')!.getAttribute('content')).toBe('https://example.com/gallery/share/story-shelter.jpg');
+    expect(page.querySelector('meta[name="description"]')!.getAttribute('content')).toBe(story.description);
+    expect(await fs.readFile(path.join(directory,'sitemap.xml'),'utf8')).toContain('/story/shelter/');
+    expect(JSON.parse(await fs.readFile(path.join(directory,'stories.json'),'utf8'))).toEqual([story]);
+  });
   it('escapes source text, replaces inherited preview tags and preserves the interface', () => {
     const metadata = {title:'Rama & Sita <study> $&', description:'A "lamp" & a river <script>bad()</script> $&', url:'https://example.com/gallery/work/rama/', image:'https://example.com/gallery/share/rama.jpg', alt:'A figure & a "lamp"', width:864, height:1080};
     const result = pageHTML(pageHTML(html, metadata), metadata);

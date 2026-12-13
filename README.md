@@ -1,10 +1,10 @@
-# Design.for.art — Artwork Library
+# Design.for.art
 
-A public gallery of 160 mythological artworks across four collections. A focused media view leads with one complete image, its description, and neighboring works in depth. A separate artwork index supports search and collection browsing. Built with Vite and TypeScript.
+A public art library with **208 illustrated chapters, 1,033 chapter images and 160 individual artworks**. Stories open first. Each chapter keeps its source image order, original caption and closing print study. The original focused gallery and searchable artwork index remain available.
 
 Live: https://parthawe.github.io/designfor-art-gallery/
 
-## Develop and build
+## Develop
 
 Use Node 20.19, 22.12+ or 24+.
 
@@ -16,71 +16,69 @@ npm run build
 npm run preview
 ```
 
-`npm run check` checks TypeScript, unique manifest IDs, source-caption coverage, dimensions and asset aspect ratios. When the private inventory is locally available, it also verifies captions verbatim and original hashes. The production build emits static HTML entry points for every `/work/<id>/` URL, so refresh does not rely on an unknown SPA fallback.
+`npm run check` validates TypeScript, both manifests, stable IDs, source captions, image dimensions and uncropped derivatives. Private source receipts, when available, also verify chapter captions and image order against the imported files. Tests cover discovery, keyboard navigation, saved state, sharing, history, paging, zoom and publication metadata.
+
+## Browse
+
+**Stories** has a latest chapter, title and scene search, alphabetical sorting, unread chapters and chapters in progress. Search accepts names with or without diacritics. Chapter progress is stored on this device. Inside a chapter, use the arrows, filmstrip, horizontal swipe or Left/Right keys on the image stage. Scenes remain in source order; the final print presentation is labeled separately. Open any scene for full-image paging and zoom. Closing the viewer returns to the scene last viewed.
+
+**Gallery** retains the original 160-work collection, with neighboring images in CSS perspective, four curated thematic routes, on-device saves and permanent artwork links. It uses no WebGL canvas. **All artwork** provides the original collection index, search and intersecting collection/theme filters.
+
+Reduced motion hides neighboring image planes and disables transitions. Images stay complete, without cropping or recoloring. Unavailable images offer retry. Storage failure does not prevent browsing. There are no visitor accounts, uploads, sales, analytics or generation tools in this application.
 
 ## Source structure
 
-- `artworks.json`: the single artwork manifest, including stable IDs, original titles, original collections, dimensions, descriptive alt text, asset URLs, available source captions, process notes and archive-relative provenance.
-- `public/art/`: 320 optimized full-view and thumbnail WebP assets. Viewing images are 1080 × 1350; thumbnails are 360 × 450. Compositions are complete, with no crop, creative recoloring or upscale.
-- `src/main.ts`: semantic archive, URL/history state and full-frame artwork viewer.
-- `src/focus-gallery.ts`: responsive focused gallery, bounded horizontal navigation, three image planes, a seven-work thumbnail strip, source descriptions, on-device saves, sharing, and image retry. CSS perspective supplies depth without WebGL.
-- `src/routes.ts`: the four curatorial routes. These are separate from the four source collections.
-- `scripts/`: manifest checks, asset preparation and static route generation.
+- `artworks.json` and `public/art/`: the original individual-artwork inventory and optimized assets.
+- `stories.json`: stable chapter and scene IDs, exact source captions, ordered frames, source image hashes, archive timestamps and provenance labels.
+- `public/stories/`: optimized chapter viewing images and thumbnails. The 157 images also found in the individual-artwork archive reuse its existing assets.
+- `src/stories.ts` and `src/stories.css`: chapter library, reader, progress and responsive layouts.
+- `src/main.ts`: view selection, URL/history state and the full-image viewer.
+- `src/focus-gallery.ts`: the original focused artwork gallery.
+- `scripts/check-stories.mjs`: chapter and asset validation.
+- `scripts/import-stories.mjs`: repeatable local chapter import.
+- `scripts/build-routes.mjs`: static artwork/chapter pages, sharing previews, public manifests and sitemap.
 
-## Explore
+The chapter archive contains 1,033 source images; 157 also appear among the 160 individual artworks. There are 1,036 distinct original image hashes across both manifests. Counts describe the imported archive, not Instagram publishing status.
 
-Gallery opens first with Krishna Under Govardhan and all 160 works available through previous/next controls, horizontal swipes, keyboard navigation, and a nearby-artwork strip. The selected work stays complete and unaltered. Neighboring images recede into depth and are clipped to their stage so they cannot obscure the description. The four thematic routes select their original curated sequences.
+## Add a chapter
 
-All artwork opens a searchable index with source-collection filters. Collections and thematic navigation also remain available from the header menu. The collection drawer is closed and inert until opened. The gallery mounts only the active full image and up to two neighbors; the full index is created when requested.
+Export publication-ready chapter folders into a private directory. Each folder needs numbered PNGs, `Instagram captions.txt` and `Slide order.txt`. The order file can contain filenames alone or filenames followed by an em dash and a scene description. Keep folder names stable; they determine chapter IDs. Put any print presentation after the narrative scenes.
 
-Reduced-motion visitors begin in All artwork. They can explicitly choose Gallery, where adjacent planes are hidden and selection changes directly. Resizing or changing the motion preference cancels transitions without resetting the selected work. Failed images offer retry, failed storage reports that saving is unavailable, and an empty saved collection has a route back to all works.
+```sh
+node scripts/import-stories.mjs /absolute/private/chapter-export
+npm test
+npm run build
+```
 
-Keyboard: Tab reaches all controls. In Gallery, Left/Right navigate; on the artwork stage, Home/End select the endpoints and Enter opens the current work. Escape closes a viewer or collection drawer. The full viewer retains paging, zoom, source captions, attribution, and permanent `/work/<id>/` links. Closing it returns to the work last viewed within the current gallery or thematic sequence. Gallery URLs retain the focused artwork through `focus=<id>`.
+The importer checks consecutive ordering, decodes the source files, preserves captions, records original hashes and prepares uncropped WebP derivatives. Existing image hashes reuse their public assets. Source PNGs remain private. New imports receive an archive timestamp; it is not presented as an artwork's creation or posting date. The importer does not generate, schedule or post content.
 
-## Add future artwork
+For individual artworks, the existing verified four-work importer remains available:
 
-1. Keep original production PNGs outside the public repository, in the private archive.
-2. Confirm the image is project-generated and suitable to publish. Do not import reference screenshots, profile experiments, video-development frames or unverified supplemental paintings.
-3. Add a record to `artworks.json` with a unique, stable lowercase hyphenated ID. Do not change existing IDs. Preserve source titles and supplied legal text exactly. Use `sourceCaption: null` when no caption is recovered, and identify filename-derived titles as catalog labels. Do not infer creation or Instagram-posting dates.
-4. Add uncropped WebP derivatives to `public/art/`: one viewing image no larger than the original and one thumbnail. `ART_ARCHIVE=/absolute/private/archive npm run prepare:art` can rebuild them from the manifest's archive-relative provenance paths. No filters are applied.
-5. A four-work batch with a verified local review record can be imported using `node scripts/import-approved-batch.mjs /absolute/private/batch-folder`. The importer checks review status, original hashes, captions and duplicate images, and prepares only optimized public assets. Update the release-count assertions in `scripts/check-manifest.mjs` after intentionally adding works and captions. Update `src/routes.ts` only if the work belongs in a curated passage.
-6. Run `npm run build`, inspect desktop/mobile and full-frame views, then merge to main. GitHub Actions runs the tests and build, uploads dist, and deploys GitHub Pages.
+```sh
+node scripts/import-approved-batch.mjs /absolute/private/batch-folder
+```
 
-## Attribution and content limits
+Its release-count assertions in `scripts/check-manifest.mjs` must be updated intentionally when the individual-artwork inventory grows. Chapter checks derive their counts from the manifest.
 
-92 works have source captions, kept verbatim including historic handles and legal wording. 68 earlier works use descriptive catalog titles. The inventory does not establish which images have been posted to Instagram. Source folder labels are provenance, not verified creation dates.
+## Publication
 
-156 originals were checked for exact byte/pixel duplicates. Visual inventory review was at contact-sheet scale, not individual full-resolution anatomy or iconography approval. Four supplemental paintings remain excluded pending verification. Original production files and private inventories are not published. See `MANIFEST-NOTES.md` and `INVENTORY-NOTES.md`.
+GitHub Pages deploys from the existing Actions workflow on `main`. It runs tests, builds with `GITHUB_PAGES=true`, and publishes `dist`. No domain or social account settings are changed.
 
-© 2026 @design.for.art. All rights in copyrightable contributions are reserved, subject to applicable law. Please ask before reposting, modifying, or using this artwork commercially.
-
-Publishing the source does not grant an open license to the artworks. Visitor accounts, uploads, sales and generation tools are outside this release.
-
-## GitHub Pages deployment
-
-Pages uses GitHub Actions as its publishing source. The workflow builds with `GITHUB_PAGES=true`, which sets the base URL to `/designfor-art-gallery/`. Asset URLs, library navigation and permanent artwork paths use that base. Static artwork entry points preserve refresh behavior. The repository is public.
-
-To preview the hosted path locally:
+To inspect the project subdirectory locally:
 
 ```sh
 GITHUB_PAGES=true npm run build
 GITHUB_PAGES=true npm run preview
 ```
 
-Open the project URL printed by Vite. The default local dev build still works at `/`.
+Each `/work/<id>/` and `/story/<id>/` route has a static HTML entry point, canonical URL, source description and uncropped JPEG sharing preview. Chapter scene links use `?scene=2`; the chapter cover supplies the sharing preview. Filters and personal reading state are omitted from copied scene links. The sitemap contains canonical routes without invented modification dates. For another deployment, configure Vite's base and set `SITE_URL` to the complete HTTPS base URL.
 
-## Artwork link previews
+## Attribution and review limits
 
-The production build writes Open Graph and Twitter card metadata into each artwork's static HTML. Links identify the selected artwork before JavaScript runs, with its source title, description or alt text, canonical URL, and an uncropped JPEG preview. The library uses Krishna Under Govardhan as its cover. Preview JPEGs are generated into `dist/share/` at build time; original production images stay private.
+All 208 chapter captions and 92 individual-artwork captions are preserved as supplied. The other 68 individual artworks retain descriptive catalog labels. Source folder timestamps establish archive ordering, not creation or publication dates.
 
-`dist/sitemap.xml` lists the library and every artwork URL without browsing filters or invented modification dates. The default publication address is `https://parthawe.github.io/designfor-art-gallery/`. For another deployment, set `SITE_URL` to its complete HTTPS base URL, including any subdirectory, when building. Also configure Vite's base for that deployment. The generated `robots.txt` references the sitemap; on GitHub project Pages, crawler directives are controlled at the domain root rather than this subdirectory.
+All imported chapter assets were decoded and checked for dimensions, source order and matching captions. Forty images from seven chapters were also inspected together at contact-sheet scale during this update; the site was checked in desktop and phone browser layouts. This does not establish full-resolution anatomy or religious accuracy for the entire archive. Reference screenshots, profile experiments and unfinished videos are excluded. Production PNGs, private source receipts and connector download links are not published.
 
-Sharing previews can be cached or cropped by the receiving service. The gallery's own artwork views continue to show the complete composition.
+Saved works (`designfor-art:saved`) and reading progress (`designfor-art:reading`) remain in the browser's localStorage on this device. They are not synced or uploaded. Clearing this site's data removes them.
 
-## Responsive viewing and saved works
-
-The same gallery and artwork sequence work on desktop and phone. On desktop the description sits beside the image; on phones it follows the image, with navigation controls outside the composition and a horizontally scrolling theme selector. Vertical page scrolling stays available while horizontal swipes change artwork.
-
-Saved works are stored only in this browser's localStorage (`designfor-art:saved`). They are not synced, uploaded or associated with an account. Clearing site data removes them. Share uses the device's share sheet where available and otherwise copies the permanent artwork URL. No popularity counts, rankings, or personalization are implied.
-
-The four approved works from the November 28 batch have been added to Daily studies. Their source captions remain verbatim, and full-resolution/thumbnail review notes are retained in their process notes. Original production PNGs and private staging records remain outside this repository.
+© 2026 @design.for.art. All rights in copyrightable contributions are reserved, subject to applicable law. Please ask before reposting, modifying, or using this artwork commercially. Publishing the website source does not grant an open license to the artwork.

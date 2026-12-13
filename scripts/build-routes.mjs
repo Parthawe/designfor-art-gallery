@@ -41,7 +41,7 @@ export function pageHTML(html, {title, description, url, image, alt, width, heig
     .replace(/<\/head>/i, () => `${tags}\n</head>`);
 }
 
-export async function buildRoutes({directory = 'dist', works, siteURL = defaultSiteURL}) {
+export async function buildRoutes({directory = 'dist', works, stories = [], siteURL = defaultSiteURL}) {
   const site = publicationURL(siteURL);
   if (!works.length) throw new Error('The gallery needs at least one artwork.');
   const html = await fs.readFile(path.join(directory, 'index.html'), 'utf8');
@@ -49,8 +49,9 @@ export async function buildRoutes({directory = 'dist', works, siteURL = defaultS
   await fs.mkdir(shareDirectory, {recursive:true});
   const previews = new Map();
   // Bound image processing memory; each JPEG keeps the full portrait composition.
-  for (let start = 0; start < works.length; start += 8) {
-    await Promise.all(works.slice(start, start + 8).map(async work => {
+  const sharingImages = [...works, ...stories.map(story=>({...story.frames[0],id:`story-${story.id}`}))];
+  for (let start = 0; start < sharingImages.length; start += 8) {
+    await Promise.all(sharingImages.slice(start, start + 8).map(async work => {
       const filename = `${work.id}.jpg`;
       const info = await sharp(path.join(directory, work.image))
         .resize({width:864, withoutEnlargement:true})
@@ -71,21 +72,31 @@ export async function buildRoutes({directory = 'dist', works, siteURL = defaultS
     }));
     entries.push(url);
   }
-  const cover = works.find(work => work.id === 'krishna-under-govardhan') || works[0];
+  for (const story of stories) {
+    const dir=path.join(directory,'story',story.id),url=new URL(`story/${story.id}/`,site).href;
+    await fs.mkdir(dir,{recursive:true});
+    await fs.writeFile(path.join(dir,'index.html'),pageHTML(html,{
+      title:`${story.title} · Design.for.art`,description:story.description,url,alt:story.frames[0].alt,...previews.get(`story-${story.id}`),
+    }));
+    entries.push(url);
+  }
+  const cover = stories.length?{...stories[0].frames[0],id:`story-${stories[0].id}`} : works.find(work => work.id === 'krishna-under-govardhan') || works[0];
   await fs.writeFile(path.join(directory, 'index.html'), pageHTML(html, {
     title:'Design.for.art · Artwork Library',
-    description:`Browse ${works.length} mythological artworks by Design.for.art. Explore collections and open each artwork in full.`,
+    description:`Browse ${works.length} mythological artworks${stories.length?` and ${stories.length} illustrated story chapters`:''} by Design.for.art. Explore collections and open each artwork in full.`,
     url:site, alt:cover.alt, ...previews.get(cover.id),
   }));
   await fs.writeFile(path.join(directory, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.map(url => `  <url><loc>${escape(url)}</loc></url>`).join('\n')}\n</urlset>\n`);
   await fs.writeFile(path.join(directory, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${new URL('sitemap.xml', site).href}\n`);
   await fs.writeFile(path.join(directory, 'artworks.json'), JSON.stringify(works));
+  await fs.writeFile(path.join(directory, 'stories.json'), JSON.stringify(stories));
   await fs.writeFile(path.join(directory, '.nojekyll'), '');
-  console.log(`Generated ${works.length} artwork pages with JPEG sharing previews and a sitemap.`);
+  console.log(`Generated ${works.length} artwork pages and ${stories.length} chapter pages with JPEG sharing previews and a sitemap.`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const works = JSON.parse(await fs.readFile('artworks.json', 'utf8'));
-  await buildRoutes({works, siteURL:process.env.SITE_URL || defaultSiteURL});
+  const stories = JSON.parse(await fs.readFile('stories.json', 'utf8'));
+  await buildRoutes({works, stories, siteURL:process.env.SITE_URL || defaultSiteURL});
 }

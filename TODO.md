@@ -2,7 +2,7 @@
 
 Updated November 29, 2026. This checklist records pending work; it does not authorize purchases, automatic publishing or domain changes.
 
-The gallery is live on GitHub Pages with 160 artworks and 92 source captions. The archive, mobile discovery, image transitions, zoom, on-device saves and artwork link previews are implemented. Nightly poster production is already scheduled; it is not a missing setup task.
+The gallery includes 160 individual artworks with 92 source captions, plus 208 illustrated chapters with 1,033 ordered images and verbatim chapter captions. The archive, mobile discovery, image transitions, zoom, on-device saves and artwork link previews are implemented. Nightly poster production is already scheduled; it is not a missing setup task.
 
 ## Verify on real devices
 
@@ -20,7 +20,7 @@ The gallery is live on GitHub Pages with 160 artworks and 92 source captions. Th
 ## Maintain the artwork archive
 
 - [ ] Finish individual full-size review of the original archive: eight of 156 checked, 148 pending. See ARTWORK-REVIEW.md for decisions and limitations. Two inaccurate alt descriptions were corrected. The latest four additions already have individual production reviews.
-- [ ] Recover original captions for the remaining 68 works where source records exist. The local archive search on November 29 found no additional source caption records for these works; connected Drive has not been rechecked. Preserve supplied text exactly; retain descriptive catalog labels where originals cannot be recovered.
+- [ ] Recover original captions for the remaining 68 works where source records exist. The local archive search on November 29 found no additional source caption records for these works; connected Drive was checked on December 13. Newly written chapter captions are kept with their chapters and are not substituted for missing original captions. Preserve supplied text exactly; retain descriptive catalog labels where originals cannot be recovered.
 - [ ] Import each future approved batch deliberately. Use the reviewed-batch importer, update release counts, check captions and derivatives, run validation, review the result and deploy within the approved scope. The importer is implemented; automatic website publication is not enabled.
 
 ## Optional later work

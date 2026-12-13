@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "check": "tsc --noEmit && node scripts/check-manifest.mjs",
+    "check": "tsc --noEmit && node scripts/check-manifest.mjs && node scripts/check-stories.mjs",
     "build": "npm run check && vite build && node scripts/build-routes.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "prepare:art": "node scripts/prepare-art.mjs",
