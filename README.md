@@ -82,3 +82,21 @@ All imported chapter assets were decoded and checked for dimensions, source orde
 Saved works (`designfor-art:saved`) and reading progress (`designfor-art:reading`) remain in the browser's localStorage on this device. They are not synced or uploaded. Clearing this site's data removes them.
 
 © 2026 @design.for.art. All rights in copyrightable contributions are reserved, subject to applicable law. Please ask before reposting, modifying, or using this artwork commercially. Publishing the website source does not grant an open license to the artwork.
+
+## Languages and translation
+
+The language menu offers English, Hindi (हिन्दी), Marathi (मराठी) and Sanskrit (संस्कृतम्). Navigation, filters, reader controls and status messages are translated directly in the application. The brand also has a Devanagari label. A language choice is saved on this device and carried in browsing and shared scene URLs through `lang=hi`, `lang=mr` or `lang=sa`. Explicit language links override the saved preference.
+
+Original artwork titles, descriptions and source captions remain unchanged. Each chapter and full-image viewer offers a Google Translate text link containing the exact source caption. The language menu also offers Google's website translator, which can translate the complete page and offers more target languages. Both open in a new tab. No Google script, embedded widget, API key or paid translation service is loaded by the gallery. Website translation availability depends on Google's service and region; the direct caption link is also available.
+
+Google Translate was checked with a Sanskrit chapter caption and a complete translated chapter page. Native Devanagari controls were checked in desktop and 390px phone layouts. Translation is not a verification of the underlying religious interpretation. Official reference: [Google Translate website translation help](https://support.google.com/translate/answer/2534559).
+
+Language preference uses `designfor-art:language` in localStorage. It is separate from saved artworks and reading progress. Clearing this site's browser data removes it. Translation links omit search queries and personal saved/reading filters. Google receives the public page or caption only when its link is opened.
+
+## Mythic Space
+
+The Space tab opens a circular 3D exhibition of story artwork. Four curated worlds connect chapters through shelter and devotion, rivers and crossings, light and sky, and forests. These are artistic groupings, not a diagram of religious cosmology. All chapters are also available in groups of eight.
+
+Drag horizontally or use the arrow controls to turn. The stage supports Left/Right, Home and Enter. Artwork opens its original chapter, with full-image reading, captions and translation controls. URLs preserve the world, group, selected portal and language.
+
+Three.js loads only on entering Space. Rendering runs on input, image loading and resize rather than an idle animation loop. The scene contains eight source images at a time; textures and scene resources are disposed when leaving or changing worlds. Artwork surfaces use their original colors and proportions. A still chapter list remains available for reduced motion and when 3D rendering is unavailable. No models, music, tracking or paid media services are added.

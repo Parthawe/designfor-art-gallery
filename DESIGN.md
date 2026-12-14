@@ -33,3 +33,15 @@ Stories is now the entrance. A warm paper surface (#f3f1ed), serif chapter headi
 The chapter reader uses the established charcoal viewing surface. One full composition leads, with adjacent scenes receding in CSS perspective. The filmstrip stays directly below the stage, before the caption on phones. Controls stay outside the artwork. Print presentation studies have a separate label and follow the source narrative. The full viewer retains zoom, paging, source text and exact attribution, and returns to the last scene viewed. Keyboard focus remains on the stage across scene changes.
 
 Only the selected chapter’s scenes mount in the reader. Catalog images load lazily. The latest chapter’s cover loads eagerly. Existing individual-image hashes reuse their public assets. Reduced motion removes neighboring planes. Direct chapter routes refresh without a server fallback.
+
+## Language controls, December 14
+
+The header has one compact language menu. It offers the four languages by their own names and keeps Google Translate inside the same menu. A Devanagari brand label accompanies the Latin wordmark. On phones, navigation moves to a full-width second row so longer Hindi, Marathi and Sanskrit labels have enough room. Search occupies the following row in library views. Devanagari text uses local system fonts and additional line height.
+
+Changing language preserves the current chapter, scene, gallery selection, filters and saved state. Source captions retain their original text and English language tag; Google Translate opens an explicit external reading option. Source content does not pass through the interface dictionary. No translation script runs in the gallery.
+
+## Mythic Space, December 14
+
+Space adds an imagined open-air exhibition built around a ring of eight stone picture portals. A fixed-height camera turns through the circle; the selected artwork stays upright. The warm stone, dark sky and restrained floor establish a physical setting around the existing paintings. There are no ambient particle effects, autoplay camera movements or invented religious diagrams.
+
+Each of four worlds groups source chapters by a visible narrative connection. The complete archive can also be visited in groups of eight. The selected chapter is named outside the canvas, with a direct reading action and a semantic list of every portal. Chapter links remain available when graphics fail or reduced motion is enabled. Realm changes preserve the page position and keyboard focus. The four interface languages extend to the Space controls.

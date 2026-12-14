@@ -30,3 +30,10 @@ The gallery includes 160 individual artworks with 92 source captions, plus 208 i
 - [ ] Resume the Hanuman video as a separate production task if requested. The previous version remains unapproved because scale and mountain contact drift. Preserve the free-only/no-Fal constraint unless the user changes it; do not include unfinished video frames in the gallery.
 
 Visitor accounts, uploads, sales and AI-generation tools remain outside the gallery's current scope.
+
+## Completed December 14
+
+- Added English, Hindi, Marathi and Sanskrit interface choices, language preferences and explicit Google Translate page/caption links. Source captions remain exact.
+- Added Mythic Space, a circular 3D exhibition with four curated worlds and complete-archive groups. Story portals open the existing chapter reader. World/group/portal selections survive URL restoration.
+- Added reduced-motion and graphics-failure chapter lists, demand-driven rendering and scene resource cleanup.
+- Browser checks cover desktop, a 390px phone layout, camera dragging, realm changes, opening chapters, translation links and native language controls. Physical-device and assistive-technology checks remain pending above.
