@@ -1,8 +1,20 @@
 # Design.for.art
 
-A public art library with **208 illustrated chapters, 1,033 chapter images and 160 individual artworks**. Stories open first. Each chapter keeps its source image order, original caption and closing print study. The original focused gallery and searchable artwork index remain available.
+An illustrated library of mythology. Read a chapter scene by scene, see how an image becomes a print, or browse individual works from the collection.
 
-Live: https://parthawe.github.io/designfor-art-gallery/
+[Open the story library](https://parthawe.github.io/designfor-art-gallery/) · [Browse all artwork](https://parthawe.github.io/designfor-art-gallery/?view=archive)
+
+[![The Temple Within chapter reader showing Pusalar laying the first stone, with adjacent scenes and a filmstrip below](docs/assets/the-temple-within-reader.jpg)](https://parthawe.github.io/designfor-art-gallery/story/the-temple-within-pusalar/?scene=2)
+
+*“The first stone,” the second scene in The Temple Within. The reader keeps the images in their original order and labels the print study separately.*
+
+## Read The Temple Within
+
+1. Open [The Temple Within](https://parthawe.github.io/designfor-art-gallery/story/the-temple-within-pusalar/?scene=1), the story of Pusalar building a shrine in his mind. Move through the chapter with the arrows or choose a scene from the filmstrip.
+2. Open **The first stone** in the full-image viewer to look closer. Close it to return to the same scene, or use **Copy scene link** to share that moment in the chapter.
+3. Choose **Print** at the end of the filmstrip to see the print study. Open **Original caption & source notes** for the source text and artwork context.
+
+For a different way through the collection, try **Space** to explore chapters by theme or **All artwork** to search and filter individual works.
 
 ## Develop
 
